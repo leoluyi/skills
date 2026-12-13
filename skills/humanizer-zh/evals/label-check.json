@@ -18,7 +18,7 @@
       "regex": "作者隱身／[^\\s、（()|`*。，]+"
     },
     {
-      "file": "SKILL.md",
+      "file": "references/finished-prose-workflow.md",
       "regex": "[①②③④⑤⑥⑦⑧⑨⑩]([^（(\\s]+)",
       "capture": 1,
       "prefix": "保護清單／"
