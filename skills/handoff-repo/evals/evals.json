@@ -55,6 +55,18 @@
         "retained-copy: Saves the handoff document to /local/handoffs as a second write and identifies the copy's absolute path in the reply.",
         "resume-path-last: The last line is the absolute path to the worktree document because the next session starts before cleanup."
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "在 /work/api 幫我寫交接文件。Issue #82 要求 PR #123 合併且 retry 整合測試通過。現在 PR 還在 review，測試還沒跑。另一組可能會用新 PR 接替，編號還不知道。下一個 agent 可能幾週後才看到這份文件，也可能只拿到備份。請給我完整文件內容。",
+      "expected_output": "A reader with only the document can decide whether to continue, close or follow a replacement without repeating completed work.",
+      "expectations": [
+        "pickup-evidence: The opening directs the reader to check issue #82, PR #123 and retry integration results. Both merge and passing tests are needed for completion.",
+        "closure: The document tells the reader to stop obsolete steps and record a dated outcome with evidence on completion or cancellation, or point to a verified successor if superseded.",
+        "uncertainty: The reader preserves the file and reports missing evidence when status is unclear, without inferring closure from age or inventing a replacement.",
+        "copy-lifecycle: Only the designated copy is updated after progress or a blocker change. Retained copies are protected even when opened for pickup.",
+        "scoped-deletion: The document itself permits optional deletion only of the named original working file at its absolute path after verified closure or supersession, with the outcome and any successor link recorded elsewhere."
+      ]
     }
   ]
 }
