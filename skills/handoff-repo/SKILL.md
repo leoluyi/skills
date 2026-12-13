@@ -44,7 +44,7 @@ If the user passed arguments, treat them as a description of what the next sessi
 
 ## Where it lands
 
-Save it inside the workspace, never committed:
+Save the working copy inside the workspace, never committed:
 
 1. The base directory is the root of the checkout the next session will resume in.
    Run `git rev-parse --show-toplevel` from that checkout, defaulting to the current checkout unless the user identifies another.
@@ -58,9 +58,10 @@ Save it inside the workspace, never committed:
    Use an unused filename for the copy.
    Check that the copy exists and sits outside version control or is Git-ignored.
    If no suitable destination is available, keep the worktree copy, report that retention is pending, and ask for a writable destination.
-5. For a linked worktree, name the checkout where the next session should resume.
-   If there is a retained copy, give its absolute path.
-   Otherwise, mention that removing the worktree removes its handoff.
-   Put the absolute path the next session should open on the last line of your reply, using the retained copy if the worktree will be removed before that session.
+5. In the reply, tell the user where to start the next session.
+   For a linked worktree, report the retained copy's path if you made one.
+   If the only copy is in the worktree, tell the user that removing the worktree removes the handoff.
+   End the reply with the absolute path to the workspace handoff Markdown file on a line by itself.
+   Use the retained copy on that line only if the worktree will be removed before the next session.
 
 Done when the workspace file exists, `git status --porcelain` (inside a repository) lists nothing under `.handoff/`, any requested retained copy has been verified, and the last line is the absolute path to open.
