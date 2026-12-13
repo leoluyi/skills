@@ -1,0 +1,26 @@
+{
+  "skill_name": "handoff-repo",
+  "queries": [
+    {
+      "id": 1,
+      "query": "/handoff-repo next session will finish the Postgres migration",
+      "should_trigger": true,
+      "category": "positive/explicit-invocation",
+      "note": "User-invoked skill: only an explicit name should fire it."
+    },
+    {
+      "id": 2,
+      "query": "幫我寫交接文件，我要開新 session 繼續做",
+      "should_trigger": false,
+      "category": "negative/implicit-request",
+      "note": "User-invoked: an implicit request does not fire it; the user types /handoff-repo."
+    },
+    {
+      "id": 3,
+      "query": "Write a design handoff spec for the developers implementing this Figma screen",
+      "should_trigger": false,
+      "category": "negative/design-handoff",
+      "note": "Design-to-engineering handoff is a different genre, not session continuity."
+    }
+  ]
+}
