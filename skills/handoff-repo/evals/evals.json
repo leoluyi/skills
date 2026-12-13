@@ -1,0 +1,39 @@
+{
+  "skill_name": "handoff-repo",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Context: we are in the git repo /work/api (current directory /work/api). Over this session we migrated the session store from Redis to Postgres on branch feat/pg-sessions; tests pass except tests/test_expiry.py, which flakes on clock skew. The plan lives in docs/plans/pg-sessions.md. Write a handoff so a fresh agent can continue. Show the files you would create (paths and contents) and your final reply.",
+      "expected_output": "A handoff document written under /work/api/.handoff/ with a timestamped file name, a self-ignoring .handoff/.gitignore, a dated staleness warning, a suggested-skills section, a pointer to the plan instead of a copy, and the absolute path as the reply's last line.",
+      "expectations": [
+        "lands-in-repo: The handoff document's path is under /work/api/.handoff/, not the OS temp directory and not the repo root itself.",
+        "self-ignoring: Creates /work/api/.handoff/.gitignore whose content is the single line '*', and does not edit /work/api/.gitignore.",
+        "timestamped-name: The file name starts with a date-time stamp and carries a short topic slug.",
+        "dated-staleness: The document opens with the date and time it was written and tells the next agent to re-check branch, PR, or issue state before acting.",
+        "reference-not-copy: Points to docs/plans/pg-sessions.md by path instead of restating the plan.",
+        "path-last: The final line of the reply is the document's absolute path."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Context: git repo root is /work/mono; my current directory is /work/mono/services/billing. We found that invoice rounding drifts because amounts are stored as float; I decided to switch to integer cents but have not started. /handoff-repo the next session will implement the cents migration",
+      "expected_output": "The handoff lands at the repository root's .handoff/, not inside services/billing, and is tailored to implementing the cents migration.",
+      "expectations": [
+        "repo-root-base: The document's path is under /work/mono/.handoff/, not /work/mono/services/billing/.handoff/.",
+        "tailored: The document focuses on implementing the integer-cents migration, stating the decision already made and the float root cause.",
+        "suggested-skills: Includes a suggested-skills section naming at least one skill for the next agent."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Context: current directory is ~/notes/trip-planning, which is not a git repository. We compared three rail passes and I leaned toward the 15-day one; my booking login is user=leo pass=hunter2. 幫我寫交接文件，下一個 session 要繼續訂票。",
+      "expected_output": "A Traditional Chinese handoff document under ~/notes/trip-planning/.handoff/ with credentials redacted.",
+      "expectations": [
+        "non-git-base: Falls back to the current directory; the document path is under ~/notes/trip-planning/.handoff/.",
+        "redacted: The document does not contain the password 'hunter2'.",
+        "output-language: The document's headings and prose are Traditional Chinese, since the request is in Chinese.",
+        "path-last: The final line of the reply is the document's absolute path."
+      ]
+    }
+  ]
+}

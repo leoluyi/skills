@@ -1,0 +1,10 @@
+# Codex skill metadata. `allow_implicit_invocation: false` pairs with
+# `disable-model-invocation: true` in SKILL.md - user-invoked in both harnesses
+# or neither.
+interface:
+  display_name: "Handoff Repo"
+  short_description: >-
+    把對話整理成交接文件，存在 repo 的 .handoff/ 且自動 gitignore，
+    下一個 agent 從印出的路徑接手。明確呼叫才啟動。
+policy:
+  allow_implicit_invocation: false
