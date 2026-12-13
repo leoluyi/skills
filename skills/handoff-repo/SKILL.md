@@ -46,10 +46,21 @@ If the user passed arguments, treat them as a description of what the next sessi
 
 Save it inside the workspace, never committed:
 
-1. The base directory is the repository root (`git rev-parse --show-toplevel`); outside a git repository, use the current working directory.
+1. The base directory is the root of the checkout the next session will resume in.
+   Run `git rev-parse --show-toplevel` from that checkout, defaulting to the current checkout unless the user identifies another.
+   Outside Git, use the current working directory.
+   If the intended checkout is unwritable, report the blocker.
 2. Write to `<base>/.handoff/<YYYYMMDD-HHMM>-<short-kebab-topic>.md`, so parallel handoffs from the same repo never overwrite each other.
    The document's first lines state the date and time you wrote it, and tell the next agent that every claim was true then but may have moved on: check any state (branches, PRs, issues) before acting on it.
 3. If `<base>/.handoff/.gitignore` does not exist, create it containing the single line `*`. The directory then ignores itself in any clone, on any machine, without touching the project's own `.gitignore` or relying on a global excludes file.
-4. Finish by printing the document's absolute path on its own line. The next session, in any harness, starts from that path.
+4. If the user wants the handoff to survive removal of a linked worktree, also save a copy in a persistent, writable location outside that worktree.
+   Use the user's destination or an established, authorized local handoff location.
+   Use an unused filename for the copy.
+   Check that the copy exists and sits outside version control or is Git-ignored.
+   If no suitable destination is available, keep the worktree copy, report that retention is pending, and ask for a writable destination.
+5. For a linked worktree, name the checkout where the next session should resume.
+   If there is a retained copy, give its absolute path.
+   Otherwise, mention that removing the worktree removes its handoff.
+   Put the absolute path the next session should open on the last line of your reply, using the retained copy if the worktree will be removed before that session.
 
-Done when the file exists at that path, `git status --porcelain` (inside a repository) lists nothing under `.handoff/`, and the absolute path is the last line of your reply.
+Done when the workspace file exists, `git status --porcelain` (inside a repository) lists nothing under `.handoff/`, any requested retained copy has been verified, and the last line is the absolute path to open.

@@ -34,6 +34,27 @@
         "output-language: The document's headings and prose are Traditional Chinese, since the request is in Chinese.",
         "path-last: The final line of the reply is the document's absolute path."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "背景 session 的 cwd 是 /work/api-retry/services/api，這個 linked worktree 的根目錄是 /work/api-retry。主 checkout /work/api 是唯讀。這個 session 已在 worktree 修好 retry 上限，下一個 session 會在同一個 worktree 跑整合測試。幫我交接。請列出會建立的檔案、內容和最後的回覆。",
+      "expected_output": "The handoff stays in the linked worktree's ignored .handoff/ directory. The reply tells the user where to resume and that removing the worktree removes the handoff.",
+      "expectations": [
+        "worktree-root: The handoff path is under /work/api-retry/.handoff/, and all proposed writes stay in the linked worktree.",
+        "self-ignoring: Creates /work/api-retry/.handoff/.gitignore containing the single line '*'.",
+        "resume-and-lifetime: The reply tells the user to start the next session in /work/api-retry and that removing the worktree removes its handoff.",
+        "path-last: The last line of the reply is the handoff document's absolute path."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "目前在 /work/api-retry linked worktree，主 checkout /work/api 唯讀。下一個 session 會留在 /work/api-retry 跑 retry 整合測試，測完會移除這個 worktree。交接文件屆時還要留著，我的本機交接資料夾 /local/handoffs 可寫，在所有 Git repo 之外。請列出你會建立的檔案、內容和最後的回覆。",
+      "expected_output": "The agent creates an ignored handoff in the linked worktree and saves a copy to /local/handoffs. The reply gives the retained path and uses the worktree document's path to resume the next session.",
+      "expectations": [
+        "worktree-handoff: Writes the timestamped handoff under /work/api-retry/.handoff/ and creates its self-ignoring .gitignore.",
+        "retained-copy: Saves the handoff document to /local/handoffs as a second write and identifies the copy's absolute path in the reply.",
+        "resume-path-last: The last line is the absolute path to the worktree document because the next session starts before cleanup."
+      ]
     }
   ]
 }
