@@ -183,6 +183,7 @@ tools/sync-skills
 | `tools/check-invocation <name> \| --all` | 唯讀的呼叫模式檢查：每個技能都要有 `agents/openai.yaml`，且兩套 harness 的宣告一致（`disable-model-invocation` 對 `policy.allow_implicit_invocation`）。全 repo 適用，不需啟用宣告。 |
 | `tools/annotate <name> [--ids 15,18-20]` | 盲判讀：把 case 的引文剝掉 expectation 與規則名後呈現，收 1-4 的 AI 指數與一句理由，寫進 `evals/annotations.json`。帳本再渲染進 `evals/judged-cases.md` 的 `annotate:begin/end` 區段；`--check` 在渲染過期時 exit 1。 |
 | `tools/build-docs` | 從 `skills/*/catalog.md` 重新產生 `docs/index.html`、`docs/skills.json`，以及兩份 README 的技能目錄表格。 |
+| `tools/build-app-skills [<name>... \| --all \| --list]` | 把技能打包成 `dist/<name>.zip`，供 Claude app（Desktop／claude.ai）上傳。不帶參數會開選單。詳見 [tools/README.md](tools/README.md)。 |
 
 硬規則、永遠載入的部分在 **[CLAUDE.md](CLAUDE.md)**。完整撰寫指南（結構、frontmatter 陷阱、命名、可攜性、測試紀律）在 **[engineering-guidelines.md](engineering-guidelines.md)**。想貢獻的話，請先讀 **[CONTRIBUTING.md](CONTRIBUTING.md)**。
 

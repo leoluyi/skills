@@ -1,14 +1,14 @@
-# scripts
+# tools
 
-## build-app-skills.py
+## build-app-skills
 
 Builds Claude-app-uploadable `.zip` packages from `skills/`.
 
 ```sh
-uv run scripts/build-app-skills.py plain-speak humanizer-zh  # build only named skills
-uv run scripts/build-app-skills.py --all                     # build every skill
-uv run scripts/build-app-skills.py --list                    # status table, no build
-uv run scripts/build-app-skills.py                           # interactive menu (TTY only)
+uv run tools/build-app-skills plain-speak humanizer-zh  # build only named skills
+uv run tools/build-app-skills --all                     # build every skill
+uv run tools/build-app-skills --list                    # status table, no build; exit 1 on any FAIL
+uv run tools/build-app-skills                           # interactive menu (TTY only)
 ```
 
 Output lands in `dist/` (git-ignored). Each `dist/<name>.zip` contains a single
@@ -104,7 +104,8 @@ sizeable — humanizer-zh's `evals/`+`research/` alone ran past 1MB.
 `--list` prints a status table (skill name, effective description length,
 whether `app-description` is set, effective `app-name` if set, pass/fail
 against the 200-char limit) for every skill under `skills/` and exits
-without building anything.
+without building anything. It exits 1 if any skill fails, which is how
+`.github/workflows/app-skills-check.yml` gates pull requests.
 
 Running the script with no arguments in an interactive terminal shows the
 same kind of table as a numbered menu and prompts for a selection: comma-

@@ -188,6 +188,7 @@ tools/sync-skills
 | `tools/check-invocation <name> \| --all` | Read-only invocation gate: every skill ships `agents/openai.yaml`, and its mode agrees across both harnesses (`disable-model-invocation` vs `policy.allow_implicit_invocation`). Repo-wide, no opt-in. |
 | `tools/annotate <name> [--ids 15,18-20]` | Blind adjudication: show a case's span with the expectation and rule name stripped, take an AI 指數 1-4 plus a rationale, and record it in `evals/annotations.json`. Renders the ledger into `evals/judged-cases.md` between `annotate:begin/end`; `--check` fails if that render is stale. |
 | `tools/build-docs` | Regenerate `docs/index.html`, `docs/skills.json`, and both READMEs' catalog tables from `skills/*/catalog.md`. |
+| `tools/build-app-skills [<name>... \| --all \| --list]` | Package skills into `dist/<name>.zip` for upload to the Claude app (Desktop / claude.ai). No arguments opens a menu. See [tools/README.md](tools/README.md). |
 
 The hard, always-loaded rules are in **[CLAUDE.md](CLAUDE.md)**. The full authoring guide — anatomy, frontmatter gotchas, naming, portability, and test discipline — is in **[engineering-guidelines.md](engineering-guidelines.md)**. To contribute, start with **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 

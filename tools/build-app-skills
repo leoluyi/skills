@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """Build Claude-app-uploadable skill zips from this repo's skills/.
 
 The Claude app (claude.ai > Settings > Capabilities > Skills) reads only the
@@ -30,10 +34,10 @@ without touching source:
     folder and no macOS resource-fork cruft
 
 Usage:
-  uv run scripts/build-app-skills.py plain-speak humanizer-zh  # named skills
-  uv run scripts/build-app-skills.py --all                     # every skill
-  uv run scripts/build-app-skills.py --list                    # status table, no build
-  uv run scripts/build-app-skills.py                           # interactive menu (TTY only)
+  uv run tools/build-app-skills plain-speak humanizer-zh  # named skills
+  uv run tools/build-app-skills --all                     # every skill
+  uv run tools/build-app-skills --list                    # status table, no build; exit 1 on any FAIL
+  uv run tools/build-app-skills                           # interactive menu (TTY only)
 """
 from __future__ import annotations
 
@@ -328,14 +332,18 @@ def build_skill(name: str) -> None:
     )
 
 
-def cmd_list(names: list[str]) -> None:
+def cmd_list(names: list[str]) -> bool:
+    """Print the status table; return whether every skill can be packaged."""
+    ok = True
     print(f"  {'skill':30}{'desc_len':>9}  {'app-desc':>8}  {'app-name':>16}  status")
     for name in names:
         info = inspect_skill(name)
         if info["error"]:
             print(f"  {name:30}  ERROR: {info['error']}")
+            ok = False
             continue
         status = "ok" if info["desc_len"] <= APP_DESC_LIMIT and not info["name_error"] else "FAIL"
+        ok = ok and status == "ok"
         app_name = info["app_name"] or "-"
         print(
             f"  {name:30}{info['desc_len']:>9}  "
@@ -344,6 +352,7 @@ def cmd_list(names: list[str]) -> None:
         )
         if info["name_error"]:
             print(f"    {info['name_error']}")
+    return ok
 
 
 def _parse_index_token(token: str, count: int) -> list[int]:
@@ -422,7 +431,12 @@ def main() -> None:
     all_skills = discover_skills()
 
     if "--list" in args:
-        cmd_list(all_skills)
+        if not cmd_list(all_skills):
+            raise SystemExit(
+                "error: some skills cannot be packaged; fix 'app-description' / 'app-name' "
+                "in their SKILL.md (see tools/README.md)"
+            )
+        _check_no_name_collisions(all_skills)
         return
 
     if "--all" in args:
@@ -435,9 +449,9 @@ def main() -> None:
         print(
             "error: no skills specified and stdin is not interactive. "
             "Use --all, --list, or name skills explicitly, e.g.:\n"
-            "  uv run scripts/build-app-skills.py --all\n"
-            "  uv run scripts/build-app-skills.py --list\n"
-            "  uv run scripts/build-app-skills.py plain-speak humanizer-zh",
+            "  uv run tools/build-app-skills --all\n"
+            "  uv run tools/build-app-skills --list\n"
+            "  uv run tools/build-app-skills plain-speak humanizer-zh",
             file=sys.stderr,
         )
         raise SystemExit(1)

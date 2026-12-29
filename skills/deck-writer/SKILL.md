@@ -2,6 +2,8 @@
 name: deck-writer
 description: >-
   Plan and write a complete presentation as slide-by-slide Markdown, including the deck brief, narrative outline, assertion-style titles, full on-slide copy, evidence, tables, chart specifications, and speaker notes. Use when the user asks to 規劃簡報內容、寫投影片文案、整理簡報大綱、把主題拆成幾頁, or turn source material into a presentation-ready content deck. Do not invoke for producing a .pptx or rendered slides, visual styling, reviewing an existing deck one issue at a time, or general long-form documents.
+app-description: >-
+  把主題或素材寫成完整的逐頁簡報 Markdown：brief、敘事大綱、主張式標題、頁面文案、佐證、表格、圖表規格與講稿。觸發：「規劃簡報內容」「寫投影片文案」「整理簡報大綱」「把主題拆成幾頁」。不產出 .pptx、不做視覺樣式，也不逐頁審既有簡報。
 version: 0.1.0
 license: MIT
 compatibility: Any AI coding assistant that supports the agentskills.io SKILL.md format and can read and write Markdown files. No external tools or APIs required.

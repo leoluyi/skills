@@ -51,6 +51,18 @@ The `description` is an unquoted YAML plain scalar, and YAML does not decode `\u
 - **Fix:** write the description in real UTF-8, same as the body. Check scaffolded skills before shipping.
 - **Related:** a `: ` (colon-space) inside an *unquoted* description breaks strict YAML parsers. Scaffold descriptions as `>-` folded block scalars — inside a block scalar, `:` and `"` are literal.
 
+### Claude app packaging: 200-character descriptions
+
+The Claude app (Desktop and claude.ai) caps `description` at 200 characters, far below the Agent Skills spec's 1024.
+Every skill in this repo must be packageable, so this is a repo-wide gate with no opt-in: `tools/build-app-skills --list` exits 1 on any violation, and `.github/workflows/app-skills-check.yml` runs it on pull requests.
+
+- **Keep `description` as long as its triggers need.** When it exceeds 200 characters, add `app-description` beside it. Trimming `description` to fit would weaken triggering on every other harness.
+- **Write `app-description` as a trigger gate, not an abstract.** Cut in this order: process detail, input and output lists, secondary triggers. Keep what the skill does, its main trigger phrases, and the nearest lookalike boundary.
+- **Update both together.** When a change to `description` moves a trigger or boundary, revise `app-description` in the same change.
+- **Names have limits too.** The packaged name is at most 64 characters of `a-z0-9-` and cannot contain `claude` or `anthropic`; set `app-name` when the skill's own name breaks this.
+
+Field semantics and build usage are in [tools/README.md](tools/README.md).
+
 ## Lifecycle
 
 A skill goes through seven stages. Most die at stage 3.
