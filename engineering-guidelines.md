@@ -18,7 +18,7 @@ skills/<name>/
     ├── trigger-queries.json  # description boundary fixtures
     ├── config.json        # optional quick/high-risk gate configuration
     ├── judged-cases.md   # optional — corpus of user verdicts
-    └── label-check.json  # optional — opt into the tools/check-labels gate
+    └── label-check.json  # optional — opt into the tools/check-eval-labels gate
 ```
 
 Keep the body under 500 lines.
@@ -54,7 +54,7 @@ The `description` is an unquoted YAML plain scalar, and YAML does not decode `\u
 ### Claude app packaging: 200-character descriptions
 
 The Claude app (Desktop and claude.ai) caps `description` at 200 characters, far below the Agent Skills spec's 1024.
-Every skill in this repo must be packageable, so this is a repo-wide gate with no opt-in: `tools/build-app-skills --list` exits 1 on any violation, and `.github/workflows/app-skills-check.yml` runs it on pull requests.
+Every skill in this repo must be packageable, so this is a repo-wide gate with no opt-in: `tools/package-for-claude-app --list` exits 1 on any violation, and `.github/workflows/app-skills-check.yml` runs it on pull requests.
 
 - **Keep `description` as long as its triggers need.** When it exceeds 200 characters, add `app-description` beside it. Trimming `description` to fit would weaken triggering on every other harness.
 - **Write `app-description` as a trigger gate, not an abstract.** Cut in this order: process detail, input and output lists, secondary triggers. Keep what the skill does, its main trigger phrases, and the nearest lookalike boundary.
@@ -72,7 +72,7 @@ A skill goes through seven stages. Most die at stage 3.
 3. **Test** — write 3+ realistic prompts, run each **with** the skill and **without**. See [Test discipline](#test-discipline).
 4. **Iterate** — adjust the body until with-skill beats the baseline on every prompt. If you can't get there, cut it.
 5. **Optimize the description** — rewrite the trigger gate until the agent invokes it on the right prompts and *not* on lookalike-but-wrong ones.
-6. **Publish** — after review and validation, use the repo's normal commit and pull-request workflow. Do not infer permission to commit, push, or make other external changes. Consumer machines pull via `npx skills update --all` or `tools/sync-skills`.
+6. **Publish** — after review and validation, use the repo's normal commit and pull-request workflow. Do not infer permission to commit, push, or make other external changes. Consumer machines pull via `npx skills update --all` or `tools/link-skills`.
 7. **Maintain / retire** — `tools/usage-report` quarterly; archive dormant skills via `tools/archive-skill <name>`. See [Maintenance](#maintenance).
 
 Each stage is complete only when its named artifact or gate exists: a backlog entry, scaffold, with/without results, a skill that beats baseline, passing trigger checks for model-invoked skills or a recorded boundary for user-invoked skills, reviewed changes ready for the repo workflow, or a usage-based archive decision.
@@ -165,11 +165,11 @@ Skills may ship deterministic checks under `scripts/`. Their value is that their
 Decide by **who runs it**, not by how many skills it serves.
 
 - **Runtime → `skills/<name>/scripts/`.** Anything the skill itself invokes mid-flow. It ships with the skill, so its cost lands on every consumer. Bound by [Portability](#portability) and the severity rules above: the skill must still complete where the interpreter is missing (the check degrades to a human read), and a script stays a *verification gate*, never the only path to the output. `infographic-design/scripts/check.py` is the model.
-- **Dev-side → `tools/`, even when exactly one skill uses it.** Eval dispatch, label hygiene, catalog builds — run by whoever maintains the repo. Don't copy a maintainer script into a skill dir to signal ownership: every file under `skills/<name>/` is a distribution artifact and a context cost for consumers who will never run it. `tools/check-labels` serves only humanizer-zh today and still belongs in `tools/`.
-- **A dev tool's backlog item may sit in the skill's backlog even though its code lives in `tools/`.** The item goes where the *judgment* belongs (`tools/annotate` asks a humanizer-zh question, so it is tracked there); the code goes where the *runner* belongs. These two answers are allowed to differ — say which is which in the item.
-- **A single-skill dev tool takes config, never hardcoded paths.** Make participation opt-in through a declaration the skill ships, so a skill that hasn't opted in **skips cleanly** rather than erroring. `tools/check-labels` reads `skills/<name>/evals/label-check.json`; `tools/eval` reads optional `skills/<name>/evals/config.json` and otherwise uses standard defaults. A file a config declares but that is missing stays a hard error.
+- **Dev-side → `tools/`, even when exactly one skill uses it.** Eval dispatch, label hygiene, catalog builds — run by whoever maintains the repo. Don't copy a maintainer script into a skill dir to signal ownership: every file under `skills/<name>/` is a distribution artifact and a context cost for consumers who will never run it. `tools/check-eval-labels` serves only humanizer-zh today and still belongs in `tools/`.
+- **A dev tool's backlog item may sit in the skill's backlog even though its code lives in `tools/`.** The item goes where the *judgment* belongs (`tools/annotate-evals` asks a humanizer-zh question, so it is tracked there); the code goes where the *runner* belongs. These two answers are allowed to differ — say which is which in the item.
+- **A single-skill dev tool takes config, never hardcoded paths.** Make participation opt-in through a declaration the skill ships, so a skill that hasn't opted in **skips cleanly** rather than erroring. `tools/check-eval-labels` reads `skills/<name>/evals/label-check.json`; `tools/eval` reads optional `skills/<name>/evals/config.json` and otherwise uses standard defaults. A file a config declares but that is missing stays a hard error.
 - **An invariant of what a skill *is* gets a repo-wide gate instead, with no opt-in.** The opt-in contract above is for gates a skill grows into; a rule every skill is already subject to has nothing to opt into, and letting one decline is the drift. `tools/check-invocation` is the one of these: it reads `SKILL.md` and `agents/openai.yaml` for every skill, and fails a skill that ships neither declaration or that contradicts itself across the two. It stays narrow on purpose — it never judges which mode a skill *should* be in, and it tolerates unknown keys in a schema this repo does not own, because a gate that fails on a field OpenAI added last week would be wrong more often than the drift it guards. Run `--all` by `.github/workflows/invocation-check.yml`.
-- **Opt a skill into a gate only when the gate has something to check against.** `check-labels` resolves a report's rule names against the regex sources a skill declares, so a skill with no rule taxonomy — `infographic-design` has `evals/judged-cases.md` but no canonical rule names — cannot opt in without first inventing one. Inventing a taxonomy to satisfy a gate inverts the order: the taxonomy has to earn its place in the skill first, and the gate follows. Being *able* to opt a skill in is not a reason to.
+- **Opt a skill into a gate only when the gate has something to check against.** `check-eval-labels` resolves a report's rule names against the regex sources a skill declares, so a skill with no rule taxonomy — `infographic-design` has `evals/judged-cases.md` but no canonical rule names — cannot opt in without first inventing one. Inventing a taxonomy to satisfy a gate inverts the order: the taxonomy has to earn its place in the skill first, and the gate follows. Being *able* to opt a skill in is not a reason to.
 
 ## Portability
 
@@ -179,7 +179,7 @@ This repo is the single source of truth, symlinked into each agent's skills tree
 - **The body stays invocation-agnostic.** Write "when the user asks to X", never a tool-specific invocation syntax. The description carries the trigger; the body is about *what*, not *how it's typed*.
 - **No CWD assumptions.** Reference bundled files by relative path from `SKILL.md`. Resolve machine paths through an env var with a default, never a hardcoded absolute. Tool-specific variables like `${CLAUDE_SKILL_DIR}` don't expand in other tools.
 - **Tool-specific runtime features live outside the skill, registered separately** (e.g. a Claude Code hook script in the skill dir plus its `settings.json` registration — never a load-bearing line in `SKILL.md`). A machine without that tool loses the feature; the skill still runs. Name plain tools both agents have (`Bash`, `Read`, `Grep`), not tool-specific ones.
-- **Sync must bridge every tool's tree.** `tools/sync-skills` links each `skills/<name>/` into both `~/.claude/skills/` and `~/.agents/skills/`, so this is enforced, not just documented.
+- **Sync must bridge every tool's tree.** `tools/link-skills` links each `skills/<name>/` into both `~/.claude/skills/` and `~/.agents/skills/`, so this is enforced, not just documented.
 
 | Tool | reads `~/.claude/skills`? | native skills dir |
 |------|---------------------------|-------------------|
@@ -216,7 +216,7 @@ Evals follow the official `skill-creator` standard: `skills/<name>/evals/evals.j
 
 ## Catalog upkeep
 
-The repo has no per-skill hosted docs page; a skill's public face is its **catalog entry**, generated from one source — `skills/<slug>/catalog.md` — by `tools/build-docs` into the README tables, `docs/index.html`, and `docs/skills.json` (the last two are gitignored build output, regenerated by the Pages workflow on every push to `main`). Adding, renaming, or recategorizing a skill means editing `catalog.md` and re-running `uv run tools/build-docs`; there's nothing else to keep in sync. Full field reference and the done-checklist are in [`.agents/writing-docs.md`](.agents/writing-docs.md).
+The repo has no per-skill hosted docs page; a skill's public face is its **catalog entry**, generated from one source — `skills/<slug>/catalog.md` — by `tools/build-catalog` into the README tables, `docs/index.html`, and `docs/skills.json` (the last two are gitignored build output, regenerated by the Pages workflow on every push to `main`). Adding, renaming, or recategorizing a skill means editing `catalog.md` and re-running `uv run tools/build-catalog`; there's nothing else to keep in sync. Full field reference and the done-checklist are in [`.agents/writing-docs.md`](.agents/writing-docs.md).
 
 ## Keep development-process noise out of skill content
 

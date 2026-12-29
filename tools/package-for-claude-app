@@ -34,10 +34,10 @@ without touching source:
     folder and no macOS resource-fork cruft
 
 Usage:
-  uv run tools/build-app-skills plain-speak humanizer-zh  # named skills
-  uv run tools/build-app-skills --all                     # every skill
-  uv run tools/build-app-skills --list                    # status table, no build; exit 1 on any FAIL
-  uv run tools/build-app-skills                           # interactive menu (TTY only)
+  uv run tools/package-for-claude-app plain-speak humanizer-zh  # named skills
+  uv run tools/package-for-claude-app --all                     # every skill
+  uv run tools/package-for-claude-app --list                    # status table, no build; exit 1 on any FAIL
+  uv run tools/package-for-claude-app                           # interactive menu (TTY only)
 """
 from __future__ import annotations
 
@@ -449,9 +449,9 @@ def main() -> None:
         print(
             "error: no skills specified and stdin is not interactive. "
             "Use --all, --list, or name skills explicitly, e.g.:\n"
-            "  uv run tools/build-app-skills --all\n"
-            "  uv run tools/build-app-skills --list\n"
-            "  uv run tools/build-app-skills plain-speak humanizer-zh",
+            "  uv run tools/package-for-claude-app --all\n"
+            "  uv run tools/package-for-claude-app --list\n"
+            "  uv run tools/package-for-claude-app plain-speak humanizer-zh",
             file=sys.stderr,
         )
         raise SystemExit(1)

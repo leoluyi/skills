@@ -8,13 +8,13 @@ on:
   pull_request:
     paths:
       - "skills/*/SKILL.md"
-      - "tools/build-app-skills"
+      - "tools/package-for-claude-app"
       - ".github/workflows/app-skills-check.yml"
   push:
     branches: [main]
     paths:
       - "skills/*/SKILL.md"
-      - "tools/build-app-skills"
+      - "tools/package-for-claude-app"
       - ".github/workflows/app-skills-check.yml"
   workflow_dispatch:
 
@@ -32,4 +32,4 @@ jobs:
         uses: astral-sh/setup-uv@v5
 
       - name: Validate Claude app description and name limits
-        run: uv run tools/build-app-skills --list
+        run: uv run tools/package-for-claude-app --list

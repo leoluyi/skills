@@ -63,7 +63,7 @@ Then in Claude Code / Cursor / Codex, just describe the task — a skill's trigg
 ```bash
 git clone git@github.com:leoluyi/skills.git ~/.skills
 cd ~/.skills
-tools/sync-skills
+tools/link-skills
 ```
 
 That script symlinks each `skills/<name>/` into both `~/.claude/skills/<name>/` (Claude Code, Cursor) and `~/.agents/skills/<name>/` (Codex, OpenHands), refuses to overwrite real directories, and prunes dangling links.
@@ -154,7 +154,7 @@ Clone the repo and wire it into Claude Code for local authoring:
 ```bash
 git clone git@github.com:leoluyi/skills.git ~/.skills
 cd ~/.skills
-tools/sync-skills
+tools/link-skills
 ```
 
 ### Layout
@@ -177,18 +177,18 @@ tools/sync-skills
 | Script | Purpose |
 |--------|---------|
 | `tools/new-skill <name>` | Scaffold a new skill (SKILL.md + eval stub + next-step hints). |
-| `tools/sync-skills` | Per-skill symlinks into `~/.claude/skills/` (Claude Code, Cursor) **and** `~/.agents/skills/` (Codex, OpenHands). Offline / airgapped fallback. |
-| `tools/archive-skill <name>` | `git mv` a skill (and its evals) to `_archive/`. |
+| `tools/link-skills` | Per-skill symlinks into `~/.claude/skills/` (Claude Code, Cursor) **and** `~/.agents/skills/` (Codex, OpenHands). Offline / airgapped fallback. |
+| `tools/archive-skill <name>` | `git mv` a skill (and its evals) to `_archive/`. **Commits immediately.** |
 | `tools/usage-report [days]` | Count skill triggers in `~/.claude/projects/` transcripts. Default 90 days. |
 | `tools/eval validate <name> \| --all` | Validate eval fixtures and optional configs without model calls. |
 | `tools/eval trigger <name>` | Check description invocation against `evals/trigger-queries.json`. |
 | `tools/eval quick <name> [--ids ...]` | Fast single-arm smoke run over representative cases. |
 | `tools/eval gate <name> --baseline REF` | Adaptive blind A/B regression gate with cached baseline outputs. Add `--ids` for a bounded one-round diagnostic. |
-| `tools/check-labels <name> \| --all` | Read-only eval hygiene gate: every rule label in `evals.json`/corpus resolves to a real rule name, every corpus 引文片段 is an exact substring. Opt-in — needs `evals/label-check.json`. |
+| `tools/check-eval-labels <name> \| --all` | Read-only eval hygiene gate: every rule label in `evals.json`/corpus resolves to a real rule name, every corpus 引文片段 is an exact substring. Opt-in — needs `evals/label-check.json`. |
 | `tools/check-invocation <name> \| --all` | Read-only invocation gate: every skill ships `agents/openai.yaml`, and its mode agrees across both harnesses (`disable-model-invocation` vs `policy.allow_implicit_invocation`). Repo-wide, no opt-in. |
-| `tools/annotate <name> [--ids 15,18-20]` | Blind adjudication: show a case's span with the expectation and rule name stripped, take an AI 指數 1-4 plus a rationale, and record it in `evals/annotations.json`. Renders the ledger into `evals/judged-cases.md` between `annotate:begin/end`; `--check` fails if that render is stale. |
-| `tools/build-docs` | Regenerate `docs/index.html`, `docs/skills.json`, and both READMEs' catalog tables from `skills/*/catalog.md`. |
-| `tools/build-app-skills [<name>... \| --all \| --list]` | Package skills into `dist/<name>.zip` for upload to the Claude app (Desktop / claude.ai). No arguments opens a menu. See [tools/README.md](tools/README.md). |
+| `tools/annotate-evals <name> [--ids 15,18-20]` | Blind adjudication: show a case's span with the expectation and rule name stripped, take an AI 指數 1-4 plus a rationale, and record it in `evals/annotations.json`. Renders the ledger into `evals/judged-cases.md` between `annotate:begin/end`; `--check` fails if that render is stale. |
+| `tools/build-catalog` | Regenerate `docs/index.html`, `docs/skills.json`, and both READMEs' catalog tables from `skills/*/catalog.md`. |
+| `tools/package-for-claude-app [<name>... \| --all \| --list]` | Package skills into `dist/<name>.zip` for upload to the Claude app (Desktop / claude.ai). No arguments opens a menu. See [tools/README.md](tools/README.md). |
 
 The hard, always-loaded rules are in **[CLAUDE.md](CLAUDE.md)**. The full authoring guide — anatomy, frontmatter gotchas, naming, portability, and test discipline — is in **[engineering-guidelines.md](engineering-guidelines.md)**. To contribute, start with **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 

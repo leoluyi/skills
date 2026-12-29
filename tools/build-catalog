@@ -13,10 +13,10 @@ the optional reader-facing deep-dive pages. Nothing else should be hand-edited
 for a routine catalog update — see .agents/writing-docs.md.
 
 Usage:
-  uv run tools/build-docs           # write docs/index.html, docs/skills.json,
+  uv run tools/build-catalog           # write docs/index.html, docs/skills.json,
                                      # docs/guide/<slug>/index.html, and the
                                      # catalog sections + badges of both READMEs
-  uv run tools/build-docs --check   # write nothing; exit 1 if any of those would change
+  uv run tools/build-catalog --check   # write nothing; exit 1 if any of those would change
 """
 from __future__ import annotations
 

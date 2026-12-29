@@ -9,7 +9,7 @@ Load [engineering-guidelines.md](engineering-guidelines.md) for skill-authoring 
 
 - **Write descriptions in real UTF-8.** Plain YAML scalars do not decode `\u` escapes, so escaped non-ASCII trigger phrases silently fail. Detect: `rg -n '\\u[0-9A-Fa-f]{4}' skills/*/SKILL.md`; inspect matches in frontmatter. ([why](engineering-guidelines.md#gotcha-frontmatter-must-be-real-utf-8-never-u-escapes))
 
-- **Keep every skill packageable for the Claude app.** The effective description (`app-description` when set, otherwise `description`) is at most 200 characters. When `description` is longer, add `app-description` instead of cutting `description`. Check: `tools/build-app-skills --list`. ([detail](engineering-guidelines.md#claude-app-packaging-200-character-descriptions))
+- **Keep every skill packageable for the Claude app.** The effective description (`app-description` when set, otherwise `description`) is at most 200 characters. When `description` is longer, add `app-description` instead of cutting `description`. Check: `tools/package-for-claude-app --list`. ([detail](engineering-guidelines.md#claude-app-packaging-200-character-descriptions))
 
 - **Keep runtime content focused.** `SKILL.md` and `references/` contain task instructions; iteration provenance, eval IDs, benchmark metrics, derivation narrative, and method-named headers belong in `<skill>/design-notes.md`, `<skill>/evals/judged-cases.md`, or commit messages. ([detail](engineering-guidelines.md#keep-development-process-noise-out-of-skill-content))
 

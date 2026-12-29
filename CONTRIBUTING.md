@@ -31,7 +31,7 @@ worth reporting.
 ```bash
 git clone git@github.com:leoluyi/skills.git ~/.skills
 cd ~/.skills
-tools/sync-skills        # per-skill symlinks into ~/.claude/skills and ~/.agents/skills
+tools/link-skills        # per-skill symlinks into ~/.claude/skills and ~/.agents/skills
 ```
 
 Scaffold a new skill with `tools/new-skill <kebab-name>`.
@@ -69,7 +69,7 @@ Pass `--ids` for a bounded one-round diagnostic probe.
 ```bash
 git clone git@github.com:leoluyi/skills.git ~/.skills
 cd ~/.skills
-tools/sync-skills        # 為每個 skill 建立 symlink 到 ~/.claude/skills 與 ~/.agents/skills
+tools/link-skills        # 為每個 skill 建立 symlink 到 ~/.claude/skills 與 ~/.agents/skills
 ```
 
 用 `tools/new-skill <kebab-name>` 建立新 skill 的骨架。

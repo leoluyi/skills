@@ -1,6 +1,6 @@
 # Writing catalog entries and guide pages
 
-This repo has two per-skill public-facing surfaces, both rendered by `tools/build-docs`. Keep them separate: a **catalog entry** is the card-sized summary shown everywhere the skill is listed; a **guide page** is the optional deep-dive a reader opens after the card gets their attention. Neither substitutes for the other — a catalog entry that tries to explain mechanism becomes unreadable at card size, and a guide page that just repeats the tagline wastes the click.
+This repo has two per-skill public-facing surfaces, both rendered by `tools/build-catalog`. Keep them separate: a **catalog entry** is the card-sized summary shown everywhere the skill is listed; a **guide page** is the optional deep-dive a reader opens after the card gets their attention. Neither substitutes for the other — a catalog entry that tries to explain mechanism becomes unreadable at card size, and a guide page that just repeats the tagline wastes the click.
 
 ## Catalog entry — `skills/<slug>/catalog.md`
 
@@ -16,7 +16,7 @@ Act whenever a skill is added, renamed, recategorized, or has its trigger/descri
 
 ## Guide page — `skills/<slug>/guide.en.md` + `skills/<slug>/guide.zh.md`
 
-Optional. When both files exist for a skill, `tools/build-docs` renders them into `docs/guide/<slug>/index.html` (`https://leoluyi.tw/skills/guide/<slug>/`) and adds a "Read the guide →" link to that skill's catalog card. A skill with no guide files is skipped silently — no broken link, no red build.
+Optional. When both files exist for a skill, `tools/build-catalog` renders them into `docs/guide/<slug>/index.html` (`https://leoluyi.tw/skills/guide/<slug>/`) and adds a "Read the guide →" link to that skill's catalog card. A skill with no guide files is skipped silently — no broken link, no red build.
 
 Pure Markdown, no front matter — the H1 is the page title, everything else (category, tagline, badges) already lives in `catalog.md` and gets pulled in by the generator, so don't duplicate it here. Six fixed sections, modeled on [mattpocock/skills/docs](https://github.com/mattpocock/skills/tree/main/docs):
 
@@ -34,12 +34,12 @@ Write both languages — the generator only builds a guide page once both `guide
 Whenever you touch a `catalog.md` or a `guide.*.md` pair, run:
 
 ```bash
-uv run tools/build-docs
+uv run tools/build-catalog
 ```
 
 This regenerates `docs/index.html`, `docs/skills.json`, `docs/guide/<slug>/index.html` for every skill with guide files, and both READMEs' catalog sections and skill-count badges, in one pass. Commit the `catalog.md` / `guide.*.md` changes and the regenerated READMEs; the `docs/` build artifacts (`index.html`, `skills.json`, `guide/`) are rebuilt by the GitHub Pages workflow (`.github/workflows/pages.yml`) on every push to `main`, so don't hand-edit or commit them.
 
-Forgetting the rebuild is caught in CI: `.github/workflows/docs-check.yml` runs `uv run tools/build-docs --check` on every PR and every push to `main` that touches a catalog or guide input, and fails if either README has drifted. The `docs/` build artifacts are gitignored, so `--check` compares them only when they already exist locally — on a fresh checkout it verifies the READMEs alone.
+Forgetting the rebuild is caught in CI: `.github/workflows/docs-check.yml` runs `uv run tools/build-catalog --check` on every PR and every push to `main` that touches a catalog or guide input, and fails if either README has drifted. The `docs/` build artifacts are gitignored, so `--check` compares them only when they already exist locally — on a fresh checkout it verifies the READMEs alone.
 
 ### `catalog.md` front matter reference
 
@@ -78,8 +78,8 @@ Add a category here before pointing any skill's `category` field at it — the g
 
 ## Done when
 
-- `uv run tools/build-docs` exits 0 with no validation errors, and its "generated N skills across M categories, K guide pages" line matches the actual counts.
-- `uv run tools/build-docs --check` exits 0 — this is the gate CI runs, so a stale catalog table, badge, or guide page fails the PR.
+- `uv run tools/build-catalog` exits 0 with no validation errors, and its "generated N skills across M categories, K guide pages" line matches the actual counts.
+- `uv run tools/build-catalog --check` exits 0 — this is the gate CI runs, so a stale catalog table, badge, or guide page fails the PR.
 - `git diff` shows the expected `catalog.md` / `guide.*.md` change plus the regenerated `README.md` / `README.zh-TW.md` catalog sections and badge counts — nothing else.
 - Every skill shows a `user-invoked` or `model-invoked` label on all three surfaces (card pill, README column, invocation filter), and it is `user-invoked` if and only if the skill's `SKILL.md` sets `disable-model-invocation: true`.
 - Every link (`skills/<slug>/SKILL.md` in READMEs, the full GitHub URL in `skillUrl`, the "Read the guide" card link, `guideUrl` in `skills.json`) resolves.

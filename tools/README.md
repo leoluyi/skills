@@ -1,14 +1,14 @@
 # tools
 
-## build-app-skills
+## package-for-claude-app
 
 Builds Claude-app-uploadable `.zip` packages from `skills/`.
 
 ```sh
-uv run tools/build-app-skills plain-speak humanizer-zh  # build only named skills
-uv run tools/build-app-skills --all                     # build every skill
-uv run tools/build-app-skills --list                    # status table, no build; exit 1 on any FAIL
-uv run tools/build-app-skills                           # interactive menu (TTY only)
+uv run tools/package-for-claude-app plain-speak humanizer-zh  # build only named skills
+uv run tools/package-for-claude-app --all                     # build every skill
+uv run tools/package-for-claude-app --list                    # status table, no build; exit 1 on any FAIL
+uv run tools/package-for-claude-app                           # interactive menu (TTY only)
 ```
 
 Output lands in `dist/` (git-ignored). Each `dist/<name>.zip` contains a single

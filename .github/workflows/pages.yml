@@ -1,7 +1,7 @@
 name: Deploy docs to GitHub Pages
 
 # Generates docs/index.html and docs/skills.json from skills/*/catalog.md +
-# docs/catalog.yml (tools/build-docs), then publishes /docs to GitHub Pages.
+# docs/catalog.yml (tools/build-catalog), then publishes /docs to GitHub Pages.
 # One-time setup: repo Settings > Pages > Source: "GitHub Actions".
 
 on:
@@ -12,7 +12,7 @@ on:
       - "skills/**/catalog.md"
       - "skills/**/guide.*.md"
       - "skills/**/SKILL.md"
-      - "tools/build-docs"
+      - "tools/build-catalog"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -40,7 +40,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
 
       - name: Build docs/index.html + docs/skills.json
-        run: uv run tools/build-docs
+        run: uv run tools/build-catalog
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
