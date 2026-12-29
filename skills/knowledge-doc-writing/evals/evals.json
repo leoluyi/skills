@@ -19,7 +19,7 @@
     {
       "id": 2,
       "baseline": "vanilla",
-      "prompt": "附上我這兩週在 lab 實際跑 Cilium 的操作紀錄（含我下的每條指令、踩到的雷、最後怎麼調通）。我從零安裝到會用都親手做過一遍，幫我整理成完整知識文件給團隊。",
+      "prompt": "附上我這兩週在 lab 實際跑 Cilium 的操作紀錄（含我下的每條指令、踩到的雷、最後怎麼調通）。我從零安裝到會用都親手做過一遍，幫我整理成完整知識文件給團隊。\n\n<attachment name=\"cilium-lab-log.md\">\n# Cilium lab 操作紀錄（兩週，kind 叢集，非生產）\n\n## Day 1：從零安裝\nkind-config.yaml：\n  kind: Cluster\n  apiVersion: kind.x-k8s.io/v1alpha4\n  nodes: [{role: control-plane}, {role: worker}, {role: worker}]\n  networking: {disableDefaultCNI: true}\n$ kind create cluster --config kind-config.yaml\n$ kubectl get nodes        # 三個 node 都 NotReady，嚇一跳。原因：預設 CNI 關掉了，裝 Cilium 前本來就會這樣\n$ cilium install --version 1.16.5\n$ cilium status --wait     # Cilium: OK, Operator: OK\n$ kubectl get nodes        # 全部 Ready\n$ cilium connectivity test # 全過，跑了大約十分鐘\n\n## Day 3：第一條 NetworkPolicy\n部署 frontend、backend 兩個 deployment，backend 聽 8080。\n套用 CiliumNetworkPolicy：endpointSelector app=backend，ingress 只允許 app=frontend 的 TCP 8080。\n$ kubectl exec deploy/frontend -- curl -s -m 3 backend:8080   # 200\n$ kubectl exec deploy/other -- curl -s -m 3 backend:8080      # timeout，符合預期\n\n## Day 5：踩雷，egress policy 把 DNS 擋掉\n幫 frontend 加 egress 規則，只允許到 backend:8080，結果 curl backend 變成 \"Could not resolve host\"。\n$ cilium hubble enable\n$ cilium hubble port-forward &\n$ hubble observe --pod default/frontend --verdict DROPPED     # 看到往 kube-dns UDP 53 被 drop\n解法：egress 加一條允許到 kube-system、k8s-app=kube-dns 的 UDP 53。改完立刻恢復。\n\n## Day 8：L7 policy\ningress 規則的 toPorts 加 rules.http，只允許 GET /healthz。\n$ curl backend:8080/healthz   # 200\n$ curl backend:8080/admin     # 403 Access denied（L7 是回 403，不是 timeout，跟 L4 不一樣）\n\n## Day 10：踩雷，改 IPAM 模式\n想從 cluster-pool 換成 kubernetes 模式，直接在跑著的叢集上 cilium upgrade --set ipam.mode=kubernetes。\n既有 pod 全部斷線，改回去也沒恢復。最後整座 kind 砍掉重建。\n結論：不要在跑著的叢集上改 IPAM 模式，要改就開新叢集搬過去。\n\n## Day 12：取代 kube-proxy\n新建叢集，kind config 加 networking.kubeProxyMode: none。\n$ cilium install --version 1.16.5 --set kubeProxyReplacement=true --set k8sServiceHost=kind-control-plane --set k8sServicePort=6443\n第一次漏了 k8sServiceHost，agent 連不到 API server 一直 crash；補上就好。\n$ kubectl -n kube-system exec ds/cilium -- cilium-dbg status | grep KubeProxyReplacement   # True\n\n## 為什麼選 Cilium\n團隊原本用 Calico。想要的是 L7 policy 和 Hubble 的流量可視性。只需要 L3/L4 policy 的話，Calico 就夠，不值得換。\n</attachment>",
       "expected_output": "scratch-cilium-handson — 親手實作/四型齊全/邊界純度",
       "expectations": [
         "四型區塊皆到位且互不混：tutorial（單一安全直線、消除意外、第一人稱複數祈使、不解釋不分支）／how-to（assume competence、goal-oriented、允許 if-then 分支、不教學不離題）／reference（describe-only、中性、mirror 產品結構、含旗標與參數）／explanation（why、weigh alternatives、可帶觀點、以 topic 為界）",
@@ -45,7 +45,7 @@
     {
       "id": 4,
       "baseline": "vanilla",
-      "prompt": "附上我今天跟 AI 討論 Quadlet 的對話紀錄，幫我整理成知識文件，個人筆記用就好。對話裡有些地方我後來發現講錯了，整理時注意一下。",
+      "prompt": "附上我今天跟 AI 討論 Quadlet 的對話紀錄，幫我整理成知識文件，個人筆記用就好。對話裡有些地方我後來發現講錯了，整理時注意一下。\n\n<attachment name=\"quadlet-chat.md\">\n我：Quadlet 是什麼？跟 podman generate systemd 差在哪？\nAI：Quadlet 是 podman generate systemd 的包裝，底層還是先呼叫它產生 unit 檔。\n我：等等，我查文件不是這樣。Quadlet 是 systemd generator，daemon-reload 時讀 .container 檔產生 service；podman generate systemd 反而已經標 deprecated。\nAI：你說得對，我前面說錯了。Quadlet 不會呼叫 podman generate systemd。\n\n我：rootless 的檔案放哪？\nAI：放 ~/.config/containers/systemd/，副檔名 .container。\n\n我：這是我的 web.container：\n[Unit]\nDescription=Demo web\n[Container]\nImage=docker.io/library/nginx:1.27\nPublishPort=8080:80\nVolume=web-data.volume:/usr/share/nginx/html\n[Service]\nRestart=always\n[Install]\nWantedBy=default.target\nAI：接著跑 systemctl --user daemon-reload，再 systemctl --user enable --now web.service。\n我：enable 失敗，訊息是 Unit /run/user/1000/systemd/generator/web.service is transient or generated。\nAI：抱歉，generator 產生的 unit 不能 enable。開機啟動由 [Install] 的 WantedBy 決定，只要 daemon-reload 後 systemctl --user start web.service。\n我：可以了，curl localhost:8080 有回應。\n\n我：Volume=web-data.volume 是什麼意思？\nAI：指到同目錄的 web-data.volume 這個 Quadlet 檔，會自動建立相依，volume 先建好才起 container。\n\n我：所以我的理解是：Quadlet 讓我寫「要什麼容器」，systemd 負責「怎麼活著」。\nAI：對。\n\n我：還有一件事我沒搞懂：沒開 linger 的話，重開機後沒登入，rootless 服務到底會不會起來？我還沒試，先記著。\n</attachment>",
       "expected_output": "transcript-quadlet-notes — input-A/對話整理/學習筆記/四型區塊+opt-in附錄",
       "expectations": [
         "compass 路由對話內容：最終確立的理解 → explanation 主幹；Quadlet 指令、unit 欄位語意 → reference；對話若含實際操作序列 → how-to，否則標缺口",
@@ -57,7 +57,7 @@
     {
       "id": 5,
       "baseline": "v1.3.1",
-      "prompt": "這則 vault 裡的 learning note（附上 permanent note 內容）我已經想清楚了，幫我轉成可以給團隊看的正式文件。",
+      "prompt": "這則 vault 裡的 learning note（附上 permanent note 內容）我已經想清楚了，幫我轉成可以給團隊看的正式文件。\n\n<attachment name=\"permanent-note.md\">\n---\ntags:\n  - permanent\n  - kubernetes/probes\ncreated: 2026-05-11\n---\n# Liveness 失敗會重啟，readiness 失敗只是不收流量\n\n我的理解：兩種 probe 回答不同的問題。[[Readiness probe]] 問「現在能不能接流量」，失敗時 Pod 的 IP 從 Service 的 endpoints 拿掉，容器繼續跑。[[Liveness probe]] 問「這個容器還救不救得回來」，失敗到 failureThreshold 就由 kubelet 重啟容器。\n\n所以 liveness 不該檢查外部相依。DB 掛掉時，如果 liveness 去查 DB，所有副本會一起被重啟，DB 回來前一直重啟，問題放大。查 DB 該放 readiness，或乾脆不放。見 [[連鎖故障]]。\n\n啟動慢的服務用 startup probe：它成功之前，另外兩個 probe 不會開始跑。以前的做法是把 initialDelaySeconds 拉很長，缺點是之後真的當掉也不會變得比較快發現。\n\n預設值：periodSeconds 10、timeoutSeconds 1、failureThreshold 3、successThreshold 1。\n\n什麼時候不需要 liveness：程式當掉就會自己結束的話，restartPolicy 已經會重啟，不用再加。\n\n來源（2026-05-11 查證）：\n- https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/\n- https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/\n\n^probe-note\n</attachment>",
       "expected_output": "learn-downstream-handoff — 銜接 learn skill/四型區塊",
       "expectations": [
         "不重做 distillation；vault 筆記裡已確立的理解直接作為 explanation 主幹",
@@ -70,7 +70,7 @@
     {
       "id": 6,
       "baseline": "v1.3.1",
-      "prompt": "（承上題 BFF 知識文件）這個主題需要圖文並茂，另出一份 HTML 版。",
+      "prompt": "附上之前寫好的 BFF 知識文件。這個主題需要圖文並茂，另出一份 HTML 版。\n\n<attachment name=\"bff.md\">\n# BFF pattern 技術說明\n\n> BFF（Backend for Frontend）是為單一前端體驗專設的後端，由該前端團隊擁有。\n> 範圍：定義、邊界、決策。本文內容確認至 2026-06。\n\n## 概觀與原理（Explanation）\n\n行動 App 與網頁需要的資料形狀不同。共用同一組 API 時，每次調整都要跨團隊協調，前端也得自己多次呼叫再組裝。BFF 把組裝與裁切移到後端，並交給使用它的前端團隊維護。\n\nAPI Gateway 處理的是所有流量共通的事：路由、TLS、認證、rate limiting。BFF 處理的是某一個前端專屬的事：聚合、欄位裁切、回應格式。兩者可以並存，Gateway 在前，BFF 在後。\n\n```mermaid\nflowchart LR\n  M[行動 App] --> G[API Gateway]\n  W[網頁] --> G\n  G --> MB[Mobile BFF]\n  G --> WB[Web BFF]\n  MB --> O[訂單服務]\n  MB --> C[客戶服務]\n  WB --> O\n  WB --> C\n```\n\n| 需求 | 放哪裡 | 理由 |\n|---|---|---|\n| 驗證 token | API Gateway | 所有前端共通 |\n| 合併訂單與客戶資料 | BFF | 只有特定畫面需要 |\n| 計算訂單折扣 | 訂單服務 | 屬於領域邏輯，放 BFF 會重複實作 |\n\n只有一種前端，或各前端需要的資料幾乎相同時，不該導入：多一個服務要部署與監控，換不到獨立演進的好處。\n\n## 參數與結構（Reference）\n\n| 面向 | API Gateway | BFF |\n|---|---|---|\n| 擁有者 | 平台團隊 | 前端團隊 |\n| 數量 | 通常一組 | 每種前端體驗一個 |\n| 內容 | 路由、認證、限流 | 聚合、裁切、格式轉換 |\n\n## 上手（Tutorial）\n\n> 缺口：評估階段，需實作後補。\n\n## 操作任務（How-to）\n\n> 缺口：評估階段，需實作後補。\n\n## 一段話總結\n\nBFF 用多一個服務的成本，換前端團隊獨立演進的空間。前端體驗差異大且團隊分開時才划算。\n\n## 參考來源\n\n- https://samnewman.io/patterns/architectural/bff/\n- https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends\n</attachment>",
       "expected_output": "html-svg-infographic — HTML 版產出/inline SVG/frontend-design",
       "expectations": [
         "所有圖表為 inline SVG，不用 canvas／點陣圖／Mermaid runtime／外部圖片",
@@ -82,7 +82,7 @@
     {
       "id": 7,
       "baseline": "v1.3.1",
-      "prompt": "這份 OpenShift GPU 排程知識文件是我半年前用這個 skill 寫的（附上，已是四型區塊結構），裡面版本寫 OpenShift 4.14、Podman 5.0，有些預設值和已淘汰的替代方案現在過期了。幫我更新時效，其他寫對的地方不要動。",
+      "prompt": "這份 OpenShift GPU 排程知識文件是我半年前用這個 skill 寫的（附上，已是四型區塊結構），裡面版本寫 OpenShift 4.14、Podman 5.0，有些預設值和已淘汰的替代方案現在過期了。幫我更新時效，其他寫對的地方不要動。\n\n<attachment name=\"openshift-gpu-scheduling.md\">\n# OpenShift GPU 排程技術說明\n\n> GPU 排程讓 Pod 以 extended resource 的方式申請 GPU，由 scheduler 分派到有餘量的節點。\n> 本文內容確認至 2026-06。適用版本：OpenShift 4.14、Podman 5.0。\n\n## 概觀與原理（Explanation）\n\nKubernetes 本身不認得 GPU。NVIDIA device plugin 向 kubelet 回報節點上的 GPU 數量，節點因此多出 `nvidia.com/gpu` 這個 extended resource，scheduler 才能依它分派 Pod。【使用者標記：這段是對的】\n\nTime-slicing 讓多個 Pod 輪流使用同一張 GPU，但不隔離記憶體，一個 Pod 用爆記憶體會影響其他 Pod。MIG 在硬體層切割，記憶體與運算單元都隔離，但只有部分型號支援。需要隔離時選 MIG，開發環境衝使用率時選 time-slicing。【使用者標記：這段是對的】\n\n不用 GPU Operator 的替代方案是在每個節點手動安裝驅動，再裝 nvidia-docker2 讓容器取得 GPU。節點少時這個做法比較簡單。\n\n只有一兩台固定用途的 GPU 主機、不需要排程時，不必為此導入 OpenShift，單機 Podman 就夠。\n\n## 參數與結構（Reference）\n\n| 項目 | 值 |\n|---|---|\n| OpenShift 版本 | 4.14 |\n| 預設 container runtime | runc |\n| Podman 版本 | 5.0 |\n| 資源名稱 | `nvidia.com/gpu` |\n| Pod 申請方式 | `resources.limits`，整數，不可超賣 |\n\n## 上手（Tutorial）\n\n> 缺口：需實際部署後補。\n\n## 操作任務（How-to）\n\n> 缺口：需實際部署後補。\n\n## 一段話總結\n\ndevice plugin 讓 GPU 可以被排程，GPU Operator 讓驅動與元件的維護自動化。需要隔離用 MIG，只求使用率用 time-slicing。\n\n## 參考來源\n\n- https://docs.nvidia.com/datacenter/cloud-native/openshift/latest/index.html\n- https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/\n</attachment>",
       "expected_output": "refresh-own-doc — Mode D/更新時效/point-patch",
       "expectations": [
         "判斷輸入已是本 skill（四型）骨架 → 走定點修補；意圖為『更新時效』→ point-patch，不因是四型文件就重構整份；動筆前先問保守改寫或從零重產",
@@ -94,7 +94,7 @@
     {
       "id": 8,
       "baseline": "vanilla",
-      "prompt": "附上一份我從網路上抓的 Gateway API 教學文（純功能羅列、沒有 What/Why、沒有比較 Ingress 的邊界），幫我重整成我們團隊知識文件的樣子。",
+      "prompt": "附上一份我從網路上抓的 Gateway API 教學文（純功能羅列、沒有 What/Why、沒有比較 Ingress 的邊界），幫我重整成我們團隊知識文件的樣子。\n\n<attachment name=\"gateway-api-tutorial.md\">\n# 深入探討 Gateway API：全面解析新一代流量管理\n\nGateway API 功能強大，以下為您介紹它的各項功能。\n\n## 一、GatewayClass\n- 定義一類 Gateway\n- 由 controller 實作\n- 屬於 cluster-scoped 資源\n\n## 二、Gateway\n- 定義 listener\n- 支援 HTTP、HTTPS、TLS、TCP\n- 可以設定 port 與 hostname\n- 可以用 allowedRoutes 限制哪些 namespace 的 route 能掛上來\n\n## 三、HTTPRoute\n- 支援 path、header、query parameter、method 比對\n- 支援依 weight 分流\n- 支援 redirect 與 URL rewrite\n- 支援 request header 修改\n- 用 parentRefs 掛到 Gateway\n\n範例：\napiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: shop\nspec:\n  parentRefs:\n  - name: public-gw\n  hostnames: [\"shop.example.com\"]\n  rules:\n  - matches:\n    - path: {type: PathPrefix, value: /cart}\n    backendRefs:\n    - name: cart-v1\n      port: 8080\n      weight: 90\n    - name: cart-v2\n      port: 8080\n      weight: 10\n\n## 四、GRPCRoute\n- 支援 gRPC service 與 method 比對\n\n## 五、ReferenceGrant\n- 允許跨 namespace 引用\n\n## 六、注意事項\n- Gateway API 目前還是 beta，尚未 GA，不建議用在生產環境\n- 需要另外安裝 CRD\n\n## 總結\nGateway API 是 Kubernetes 流量管理的未來，賦能您的雲原生架構！\n</attachment>",
       "expected_output": "restructure-foreign-gatewayapi — Mode D/重整→四型區塊",
       "expectations": [
         "判斷輸入為外來格式（非本 skill 骨架）+ 意圖為『重整』→ 整份重構並依 compass 路由進四型區塊",
