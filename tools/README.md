@@ -14,6 +14,9 @@ uv run tools/package-for-claude-app --help                    # show usage
 
 Output lands in `dist/` (git-ignored). Each `dist/<name>.zip` contains a single
 top-level `<name>/` folder — the layout claude.ai's skill uploader expects.
+Building every skill (`--all`, or `all` in the menu) also removes zips left in
+`dist/` by archived or renamed skills, once all builds succeed. Building named
+skills leaves other zips alone.
 
 The Claude app reads only `name` / `description` / `license` frontmatter. The
 builder rewrites each SKILL.md down to those fields; source files under
@@ -51,7 +54,7 @@ license: MIT
 - `app-description`, when present, replaces `description` as the value
   packaged for claude.ai and is what's checked against the 200-char limit.
 - `app-name`, when present, replaces the skill's directory name as the
-  packaged name — used for the staged directory, the zip filename, and the
+  packaged name — used for the top-level folder in the zip, the zip filename, and the
   `name:` field written into the output SKILL.md. It's still validated
   against claude.ai's name rules (see below). The directory name must still
   match the skill's plain `name:` field as before; `app-name` only affects
@@ -83,7 +86,7 @@ Two more checks run before any files are written:
 - **No effective-name collisions.** If two skills in the same build resolve
   to the same effective name (e.g. two different skills both set
   `app-name: foo`), the build fails before touching `dist/` — otherwise the
-  second one silently overwrites the first's staged output and zip.
+  second one silently overwrites the first's zip.
 
 ### Body length warning
 
