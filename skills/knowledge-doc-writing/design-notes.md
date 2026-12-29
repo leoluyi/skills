@@ -130,12 +130,8 @@ Mode D `rewrite.md` 出身辨識訊號已更新：v2.0.0 四型結構與 pre-v2.
 ## v2.0.0 → v2.1.0：預設輸出改為 HTML（2026-12-29）
 
 使用者決定把預設輸出從 Markdown 改為單一自足 HTML。
-Markdown 保留給目的地真的需要它的情況，依據如下：
-
-- **HTML 作為輸出的論點**：Thariq Shihipar（2026-05-20）主張 agent 產出改用 HTML，前提是人很少直接手改檔案。這個前提不成立時，Markdown 仍較合適。<https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/>
-- **給 agent 讀**：Cloudflare 以自家文章實測，HTML 16,180 tokens、Markdown 3,150 tokens（2026-02-12）。那是一般網頁，不是本 skill 的模板，比例不能直接套用。<https://blog.cloudflare.com/markdown-for-agents/>
-- **docs-as-code**：Write the Docs 建議文件沿用程式碼的工具鏈，包含 Git 與 code review。<https://www.writethedocs.org/guide/docs-as-code/>
-- **原生渲染**：GitHub 在 Markdown 檔與 PR 中直接渲染 Mermaid。<https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams>
+Markdown 保留給目的地真的需要它的情況。
+場景、來源、查證程度與限制見 [research/output-format-html-vs-markdown.md](research/output-format-html-vs-markdown.md)。
 
 HTML 變成預設路徑後，`visual-output-qa` 若仍是必要條件就違反「sibling 不得載重」，因此改為可用時使用，並附 fallback。
 固定模板同時補上 `pre` 樣式，原本只有行內 `code`。
