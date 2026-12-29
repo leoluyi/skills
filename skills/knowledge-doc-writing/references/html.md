@@ -4,6 +4,7 @@
 四型各自一個帶 `id` 的 `<section>`，跨型內容用頁內錨點互指。
 `blocks.md` 的組裝模板以 Markdown 示意章節順序；輸出 HTML 時沿用順序，換成語意標籤：開頭 blockquote 用 `.thesis`，程式碼用 `<pre><code>`，結尾總結用 `.summary`。
 程式碼與設定檔裡的 `<`、`>`、`&` 要 escape。
+文末放 `<section id="trust">`，以可見的 `<dl>` 列出 `sources`、`verified`、`stale_after`，填寫規則見 SKILL.md S6；參考來源併入這裡，不重複列兩份。
 
 ## inline SVG 與固定外殼
 

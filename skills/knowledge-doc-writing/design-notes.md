@@ -136,6 +136,13 @@ Markdown 保留給目的地真的需要它的情況。
 HTML 變成預設路徑後，`visual-output-qa` 若仍是必要條件就違反「sibling 不得載重」，因此改為可用時使用，並附 fallback。
 固定模板同時補上 `pre` 樣式，原本只有行內 `code`。
 
+## v2.1.0 → v2.2.0：持續更新的文件與信任欄位（2026-12-29）
+
+單份交付仍預設 HTML。
+會持續更新或屬於一組知識頁面的文件改以 Markdown 為正本，HTML 由它產生。
+新文件與整份重構的文件記錄 `sources`、`verified`、`stale_after`；欄位借自 OKF v0.2，但不採用整套規格。
+依據與未採用的方向見 [research/output-format-html-vs-markdown.md](research/output-format-html-vs-markdown.md)。
+
 ## 已知限制 / 後續可做
 
 - 分層結構（Application/Middleware/Infrastructure/Hardware）與 ADR 情境模組尚未各自跑過從零重產的完整測試迴圈，目前只在早期（patch 方法論修正之前）的 BFF 測試中驗證過 ADR 部分。下次遇到適合分層結構的主題（如 AI 平台或容器平台）時，應補一輪從零重產測試。

@@ -196,6 +196,20 @@ WantedBy=default.target
 
 ## 組裝順序模板
 
+新文件與整份重構的 Markdown 檔以信任欄位開頭，填寫規則見 SKILL.md S6：
+
+```yaml
+---
+sources:
+  - id: podman-quadlet
+    title: podman-systemd.unit
+    resource: https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html
+verified:
+  - { by: <agent>/<version>, at: 2026-07-31T12:00:00Z }
+stale_after: 2027-01-31T00:00:00Z
+---
+```
+
 ### 學習筆記模式（一頁筆記型）
 
 四型區塊各自成節，區塊間不混；缺型留一行缺口註記。

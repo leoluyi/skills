@@ -76,7 +76,9 @@ This skill sits downstream of **learn-loop**. `learn` owns the interactive learn
 
 Before delivery, two quality gates run in order — functional quality (every claim traced to a primary source, as-of dates and version ranges marked, no fabricated sources, a de-AI pass to zero) always clears before any polish for flow or beauty. A document can be complete and shippable with only one or two of the four sections written, as long as every section is either covered or explicitly marked as a gap — no silent omissions, no shell sections waiting to be filled in later.
 
-The default deliverable is one self-contained HTML file. It switches to Markdown when the document goes through PR review in Git, will keep being edited by hand, lives in Obsidian, a static site, or a wiki that takes Markdown, or is read mainly by agents. You can also name the format yourself. Updating an existing document keeps its format.
+The default deliverable is one self-contained HTML file. It switches to Markdown when the document goes through PR review in Git, will keep being edited by hand, will be kept current or belongs to a knowledge base, lives in Obsidian, a static site, or a wiki that takes Markdown, or is read mainly by agents. You can also name the format yourself. Updating an existing document keeps its format.
+
+New documents carry three trust fields: `sources` (what it relies on), `verified` (who checked it and when), and `stale_after` (when to recheck). If nothing was checked, `verified` stays empty.
 
 ## Related skills
 

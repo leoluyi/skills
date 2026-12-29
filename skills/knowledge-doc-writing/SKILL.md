@@ -5,7 +5,7 @@ description: >-
   Trigger on 「整理成知識文件」, "turn these notes into a knowledge document", or requests for a lasting personal or team technical reference.
   Not for 簽呈, 評估報告, RFPs, sentence-only cleanup, plain-language explanation, interactive learning, or mechanical spec-to-reference generation.
 app-description: 把自學或研究成果整理成 Diátaxis 四區塊知識文件：tutorial、how-to、reference、explanation，素材撐不起的區塊列為缺口，不捏造。觸發：把對話紀錄、官方文件或研究主題消化成可長期參考的技術文件，或重整既有技術文件。
-version: 2.1.0
+version: 2.2.0
 license: MIT
 compatibility: Any AI coding assistant that supports agentskills.io SKILL.md format (Claude Code, Cursor, VS Code Copilot, Hermes Agent, OpenHands, etc.) or OpenClaw. No external tools or APIs required; source-verification steps assume web access when available.
 metadata:
@@ -121,6 +121,7 @@ Deliver Markdown instead when the user asks for it, or when the document's desti
 - **Reviewed or maintained as text**: a Git repo with PR review, or a document people will keep editing by hand.
 - **Rendered from Markdown**: GitHub/GitLab file views, an Obsidian vault, a static site generator, or a wiki that takes Markdown.
 - **Read mainly by agents**: AGENTS.md-style context, a RAG corpus, or `llms.txt` content.
+- **Kept current over time**: the user says the document will keep being updated, or it belongs to a set of linked knowledge pages. Markdown is the source of record; generate an HTML view from it when the user wants one for readers, and regenerate that view instead of editing it.
 
 A Mode D point-patch keeps the input's format.
 Produce one format, not both. If the user wants both, Markdown is the source of record and the HTML is derived from it.
@@ -140,6 +141,12 @@ Accuracy / completeness / consistency / usefulness / precision. Item by item:
 
 - **Every claim traces to a primary source.** Priority order: official docs/spec > original papers and design proposals (KEP/RFC) > project-maintainer writing > secondhand tutorials. Secondhand sources only add perspective — confirm key facts against a primary source.
 - **Mark the as-of date and version range.** "Ingress has been replaced by Gateway API" is simply wrong without a version range; for anything whose behavior changed across versions, state the applicable version (`OpenShift 4.14+`, `Podman 5.x`).
+- **Record trust metadata** in every new or restructured document, using the three fields below. They add to the visible as-of date; they do not replace it.
+  - `sources`: each source the document relies on, with `id`, `title`, and `resource` (the URL or file).
+  - `verified`: who checked the content against its sources, and when. Record only checks that happened. Use `human:<id>` only when the user says that person checked it; an agent's own check uses `<agent>/<version>`. If nothing was checked, write an empty list and say so on delivery.
+  - `stale_after`: the date to recheck. Use a known event such as end of support or the next release; otherwise use six months from the as-of date for fast-moving topics and twelve for stable ones. State the reason on delivery.
+
+  In Markdown, write them as YAML frontmatter; if the destination does not parse frontmatter, use a visible section at the end. In HTML, use the visible block in [references/html.md](references/html.md). A point-patch updates these fields when they exist and does not add them.
 - **Flag outdated claims.** A widely-repeated but now-outdated claim goes into explanation's common-misconceptions entry, noting which version it stopped being true from.
 - **No fabricated URLs or sources**; when unsure, say so. **No unearned assertions**: every judgment sentence carries at least one of prior context, a stated reason, or a source.
 - **Examples aren't exempt**: example sentences supplied by the user are held to the same standard as the body text — flag and fix broken phrasing in them too.
@@ -159,4 +166,4 @@ Flow, beauty, anticipating the user. Beauty must never patch over a functional d
 
 Deliver a rewrite note (format in [references/rewrite.md](references/rewrite.md)): structural changes, currency-fact corrections (old value → new value + source), and the trade-offs behind folding in / keeping / overwriting content. Declaring the rewrite done without this note counts as not having checked.
 
-**Completion criterion:** every functional check passes *before* any deep-quality polish (sources traceable, as-of dates marked, version-sensitive claims scoped, no fabricated sources, no unearned assertions); the de-AI violation list has been produced, fixed to zero, and reported, with example sentences held to the same check; all four cycle-of-needs types are either covered or explicitly listed as gaps; no empty-shell sections; Mode D has delivered its rewrite note. Polishing flow before functional quality passes, or leaving a gap neither filled nor marked, is a failure.
+**Completion criterion:** every functional check passes *before* any deep-quality polish (sources traceable, as-of dates marked, trust metadata recorded with no invented verification, version-sensitive claims scoped, no fabricated sources, no unearned assertions); the de-AI violation list has been produced, fixed to zero, and reported, with example sentences held to the same check; all four cycle-of-needs types are either covered or explicitly listed as gaps; no empty-shell sections; Mode D has delivered its rewrite note. Polishing flow before functional quality passes, or leaving a gap neither filled nor marked, is a failure.
