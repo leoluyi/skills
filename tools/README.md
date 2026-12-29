@@ -9,6 +9,7 @@ uv run tools/package-for-claude-app plain-speak humanizer-zh  # build only named
 uv run tools/package-for-claude-app --all                     # build every skill
 uv run tools/package-for-claude-app --list                    # status table, no build; exit 1 on any FAIL
 uv run tools/package-for-claude-app                           # interactive menu (TTY only)
+uv run tools/package-for-claude-app --help                    # show usage
 ```
 
 Output lands in `dist/` (git-ignored). Each `dist/<name>.zip` contains a single

@@ -38,9 +38,11 @@ Usage:
   uv run tools/package-for-claude-app --all                     # every skill
   uv run tools/package-for-claude-app --list                    # status table, no build; exit 1 on any FAIL
   uv run tools/package-for-claude-app                           # interactive menu (TTY only)
+  uv run tools/package-for-claude-app --help                    # show usage
 """
 from __future__ import annotations
 
+import argparse
 import re
 import shutil
 import sys
@@ -426,11 +428,26 @@ def _check_no_name_collisions(skills: list[str]) -> None:
         raise SystemExit(f"error: multiple skills resolve to the same output name: {detail}")
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Package skills into dist/<name>.zip for upload to the Claude app.",
+        epilog="With no arguments, opens an interactive menu. Details: tools/README.md",
+    )
+    parser.add_argument("names", nargs="*", metavar="skill", help="skill to package (directory name under skills/)")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--all", action="store_true", help="package every skill")
+    mode.add_argument("--list", action="store_true", help="show status without packaging; exit 1 on any FAIL")
+    args = parser.parse_args()
+    if args.names and (args.all or args.list):
+        parser.error("skill names cannot be combined with --all or --list")
+    return args
+
+
 def main() -> None:
-    args = sys.argv[1:]
+    args = parse_args()
     all_skills = discover_skills()
 
-    if "--list" in args:
+    if args.list:
         if not cmd_list(all_skills):
             raise SystemExit(
                 "error: some skills cannot be packaged; fix 'app-description' / 'app-name' "
@@ -439,10 +456,10 @@ def main() -> None:
         _check_no_name_collisions(all_skills)
         return
 
-    if "--all" in args:
+    if args.all:
         skills = all_skills
-    elif args:
-        skills = args
+    elif args.names:
+        skills = args.names
     elif sys.stdin.isatty():
         skills = prompt_selection(all_skills)
     else:
