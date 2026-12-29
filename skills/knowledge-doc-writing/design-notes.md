@@ -127,6 +127,19 @@ Mode D `rewrite.md` 出身辨識訊號已更新：v2.0.0 四型結構與 pre-v2.
 
 **待辦（下次）**：跑 `evals/` 對照 baseline（preserved 對 v1.3.1、pivoted/new 對 vanilla），確認 v2.0.0 過關才可 merge——此為 repo 硬規 gate，push branch 非 merge，故本次先推分支留待 eval 驗證。`research/` 兩檔為 dev 材料，保留不進 runtime。
 
+## v2.0.0 → v2.1.0：預設輸出改為 HTML（2026-12-29）
+
+使用者決定把預設輸出從 Markdown 改為單一自足 HTML。
+Markdown 保留給目的地真的需要它的情況，依據如下：
+
+- **HTML 作為輸出的論點**：Thariq Shihipar（2026-05-20）主張 agent 產出改用 HTML，前提是人很少直接手改檔案。這個前提不成立時，Markdown 仍較合適。<https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/>
+- **給 agent 讀**：Cloudflare 以自家文章實測，HTML 16,180 tokens、Markdown 3,150 tokens（2026-02-12）。那是一般網頁，不是本 skill 的模板，比例不能直接套用。<https://blog.cloudflare.com/markdown-for-agents/>
+- **docs-as-code**：Write the Docs 建議文件沿用程式碼的工具鏈，包含 Git 與 code review。<https://www.writethedocs.org/guide/docs-as-code/>
+- **原生渲染**：GitHub 在 Markdown 檔與 PR 中直接渲染 Mermaid。<https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams>
+
+HTML 變成預設路徑後，`visual-output-qa` 若仍是必要條件就違反「sibling 不得載重」，因此改為可用時使用，並附 fallback。
+固定模板同時補上 `pre` 樣式，原本只有行內 `code`。
+
 ## 已知限制 / 後續可做
 
 - 分層結構（Application/Middleware/Infrastructure/Hardware）與 ADR 情境模組尚未各自跑過從零重產的完整測試迴圈，目前只在早期（patch 方法論修正之前）的 BFF 測試中驗證過 ADR 部分。下次遇到適合分層結構的主題（如 AI 平台或容器平台）時，應補一輪從零重產測試。

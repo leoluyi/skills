@@ -5,7 +5,7 @@ description: >-
   Trigger on 「整理成知識文件」, "turn these notes into a knowledge document", or requests for a lasting personal or team technical reference.
   Not for 簽呈, 評估報告, RFPs, sentence-only cleanup, plain-language explanation, interactive learning, or mechanical spec-to-reference generation.
 app-description: 把自學或研究成果整理成 Diátaxis 四區塊知識文件：tutorial、how-to、reference、explanation，素材撐不起的區塊列為缺口，不捏造。觸發：把對話紀錄、官方文件或研究主題消化成可長期參考的技術文件，或重整既有技術文件。
-version: 2.0.0
+version: 2.1.0
 license: MIT
 compatibility: Any AI coding assistant that supports agentskills.io SKILL.md format (Claude Code, Cursor, VS Code Copilot, Hermes Agent, OpenHands, etc.) or OpenClaw. No external tools or APIs required; source-verification steps assume web access when available.
 metadata:
@@ -103,7 +103,7 @@ Turn cross-type content into a **cross-link**, never inline-mixed content. Detai
 
 **Completion criterion:** both adjacent-pair self-checks have been run; no section contains content belonging to another type (no real-world branching inside tutorial, no argument inside reference); every cross-type reference is a link, not an inline paragraph. Skipping the self-check, or leaving either blur in place, is a failure.
 
-## S5. Language and Formatting (Including the HTML Edition)
+## S5. Language and Output Format
 
 Rules shared across all types, independent of routing — apply them no matter which section you're writing:
 
@@ -111,14 +111,24 @@ Rules shared across all types, independent of routing — apply them no matter w
 - **Keep established terms in English** (API, sidecar, control plane) — standard practice in Taiwan technical writing; don't invent a Chinese translation for a term with no settled one.
 - **Three-layer continuity** (section / paragraph / list — applies to lists in every section, not just explanation): open a section with one line stating its relationship to the previous one; connect paragraphs with a transition word or a backward reference that carries the causality; every list gets a **lead-in sentence** (stating what kind of collection this is — parallel/exhaustive, sequential, or mutually exclusive), states the ordering explicitly when order is meaningful, and closes with a **wrap-up sentence** tying it back into the argument. Test: if shuffling the list and re-reading makes no readable difference while the lead-in claims an order, that ordering relationship doesn't actually exist at that level.
 - **One-line opener + one-paragraph closer**: open with a blockquote (one-sentence definition + a scope line + "Updated through YYYY-MM"); close with a one-paragraph summary (definition, strengths/weaknesses, and the decision rule, in three lines or fewer).
-- **Diagram architecture and decision paths as Mermaid** (flowchart), with labels readable on their own; Markdown is the source of record. Learning-notes mode allows sparing emoji accents (✅❌⚠️); formal mode drops them.
+- **Diagram architecture and decision paths**, with labels readable on their own: inline SVG in HTML, Mermaid (flowchart) in Markdown. Learning-notes mode allows sparing emoji accents (✅❌⚠️); formal mode drops them.
 - **Related-but-not-expanded neighboring topics** go in a closing "Further reading": positioning, a one-sentence comparison, and any currency note (license changes, project status).
 
-**HTML edition:** Markdown is the default output and the source of record.
-Produce an HTML edition only when the user asks for a richly illustrated version; rules are in [references/html.md](references/html.md): every diagram is inline SVG (no canvas, no raster images, no Mermaid runtime, no external images), a fixed template CSS applies, the four types stay separated in the HTML too, and any design tokens set via `frontend-design`/`infographic-design` are used only for figures, never for the page shell.
-After rendering the HTML edition, run the `visual-output-qa` skill against the final browser artifact; it owns cross-format rendered truth principles and the delivery verdict.
+**Output format:** deliver one self-contained HTML file by default; that file is the source of record.
+Read [references/html.md](references/html.md) before writing it: fixed template CSS for the page shell, every diagram as inline SVG, and the four types kept visibly separate.
+Deliver Markdown instead when the user asks for it, or when the document's destination needs it:
 
-**Completion criterion:** the whole document reads plainly on one pass, with established terms kept in English; every list in every section has a lead-in and a wrap-up sentence, with meaningful ordering stated explicitly; there's a one-sentence blockquote opener and a one-paragraph closer; architecture and decisions are rendered in Mermaid and readable on their own; an HTML edition is produced only when the user asked for one, and when it is, the four types stay separated, diagrams are inline SVG, the Markdown edition remains the source of record, and `visual-output-qa` returns `PASS` for the browser delivery profile.
+- **Reviewed or maintained as text**: a Git repo with PR review, or a document people will keep editing by hand.
+- **Rendered from Markdown**: GitHub/GitLab file views, an Obsidian vault, a static site generator, or a wiki that takes Markdown.
+- **Read mainly by agents**: AGENTS.md-style context, a RAG corpus, or `llms.txt` content.
+
+A Mode D point-patch keeps the input's format.
+Produce one format, not both. If the user wants both, Markdown is the source of record and the HTML is derived from it.
+State the chosen format in one line on delivery; when a Markdown condition decided it, name the condition.
+
+**Check the rendered HTML before delivery:** use the `visual-output-qa` skill when it is available. Otherwise open the file in a browser at desktop and mobile widths and fix clipped content, unreadable contrast, and broken links. If no browser is available, say the render was not checked.
+
+**Completion criterion:** the whole document reads plainly on one pass, with established terms kept in English; every list in every section has a lead-in and a wrap-up sentence, with meaningful ordering stated explicitly; there's a one-sentence blockquote opener and a one-paragraph closer; architecture and decisions are diagrammed and readable on their own; the output is HTML unless a listed Markdown condition or a point-patch input format applies, and the chosen format is stated; in HTML the four types stay separated, diagrams are inline SVG, and the render has been checked or reported as unchecked.
 
 ## S6. Final Check: Functional Quality Before Depth
 
