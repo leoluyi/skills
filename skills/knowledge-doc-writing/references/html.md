@@ -1,10 +1,13 @@
-# HTML 圖文版產出規則
+# HTML 產出規則
 
-Markdown 為正本。使用者要圖文並茂或互動比較時才另出 HTML 版，四型區塊在 HTML 中仍清楚分離呈現。
+產出單一自足的 `.html` 檔：CSS 內嵌，不依賴外部資源，離線可讀。
+四型各自一個帶 `id` 的 `<section>`，跨型內容用頁內錨點互指。
+`blocks.md` 的組裝模板以 Markdown 示意章節順序；輸出 HTML 時沿用順序，換成語意標籤：開頭 blockquote 用 `.thesis`，程式碼用 `<pre><code>`，結尾總結用 `.summary`。
+程式碼與設定檔裡的 `<`、`>`、`&` 要 escape。
 
 ## inline SVG 與固定外殼
 
-- **所有圖表（infographic）一律用 inline SVG**，不用 canvas、點陣圖、或外部圖片。理由：SVG 是文字，未來要調整（改標籤、換配色、加節點）時人和模型都能直接編輯，不必重畫。Markdown 正本裡的 Mermaid 圖轉 HTML 時**重繪為手工 inline SVG，不嵌 Mermaid runtime**——執行期渲染的圖無法離線閱讀，DOM 也難維護。
+- **所有圖表（infographic）一律用 inline SVG**，不用 canvas、點陣圖、或外部圖片。理由：SVG 是文字，未來要調整（改標籤、換配色、加節點）時人和模型都能直接編輯，不必重畫。既有 Markdown 文件裡的 Mermaid 圖轉 HTML 時**重繪為手工 inline SVG，不嵌 Mermaid runtime**——執行期渲染的圖無法離線閱讀，DOM 也難維護。
 - **文件外殼固定套用預設模板，每次都一樣，不重新設計**。色彩、字體、版面、表格與區塊樣式一律用下方最低規範 CSS，不因主題另挑色票或字體。一致的外觀是知識庫的資產：讀者掃過十份文件會認得「這是我們的知識文件」。
 - SVG 圖要能獨立讀懂：圖內標籤完整，不依賴周邊文字；配色與整體 token 一致。
 - 條列項目符號用真正的 bullet，不用破折號充當（破折號在條列裡是「概念名 — 說明」的分隔符，兩者不可混用）；樣式含在下方 `ul.kv`。
@@ -65,6 +68,8 @@ figcaption{font-size:.85rem;color:var(--muted);margin-top:10px}
 /* 行內程式碼：深色區塊必須覆寫成深底淺字，否則淺字疊淺底看不清 */
 code{font-family:var(--font-mono);background:var(--paper);color:var(--text);padding:.1em .35em;border-radius:3px;font-size:.9em}
 .summary code{background:rgba(255,255,255,.15);color:#E8EDF4}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
 
 ul.src{font-size:.9rem;padding-left:1.2em}
 a{color:var(--accent-b)}

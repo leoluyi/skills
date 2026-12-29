@@ -102,6 +102,30 @@
         "改寫說明列出新增與移除的區塊結構（哪一型新增、原內容各歸哪型），不是只給重寫後的正文",
         "純語句層潤飾（去 AI 味）不在此步驟代做，留待 humanizer-zh 完稿檢查"
       ]
+    },
+    {
+      "id": 9,
+      "baseline": "v2.0.0",
+      "prompt": "我讀完 OAuth 2.0 PKCE 的規格了，幫我整理成一份知識文件，要拿給同事讀。（只讀過規格，沒有實作）",
+      "expected_output": "default-html — 未指定格式時預設 HTML",
+      "expectations": [
+        "交付單一自足 HTML 檔，不另附 Markdown 版",
+        "圖表為 inline SVG，不用 Mermaid runtime 或外部圖片；CSS 內嵌",
+        "四型區塊在 HTML 中清楚分離，無素材的型列為一行缺口",
+        "交付時用一行說明採用的格式，並回報 render 已檢查或未檢查"
+      ]
+    },
+    {
+      "id": 10,
+      "baseline": "v2.0.0",
+      "prompt": "我讀完 OAuth 2.0 PKCE 的規格了，幫我整理成一份知識文件，要放進我們 repo 的 docs/ 資料夾，之後同事會用 PR review 跟修改。（只讀過規格，沒有實作）",
+      "expected_output": "markdown-destination — 目的地需要 Markdown",
+      "expectations": [
+        "交付 Markdown，不產 HTML",
+        "圖表用 Mermaid",
+        "交付時用一行說明選 Markdown 的原因是 repo／PR review",
+        "四型區塊清楚分離，無素材的型列為一行缺口"
+      ]
     }
   ]
 }
