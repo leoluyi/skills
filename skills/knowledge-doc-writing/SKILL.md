@@ -5,7 +5,7 @@ description: >-
   Trigger on 「整理成知識文件」, "turn these notes into a knowledge document", or requests for a lasting personal or team technical reference.
   Not for 簽呈, 評估報告, RFPs, sentence-only cleanup, plain-language explanation, interactive learning, or mechanical spec-to-reference generation.
 app-description: 把自學或研究成果整理成 Diátaxis 四區塊知識文件：tutorial、how-to、reference、explanation，素材撐不起的區塊列為缺口，不捏造。觸發：把對話紀錄、官方文件或研究主題消化成可長期參考的技術文件，或重整既有技術文件。
-version: 2.2.0
+version: 2.2.1
 license: MIT
 compatibility: Any AI coding assistant that supports agentskills.io SKILL.md format (Claude Code, Cursor, VS Code Copilot, Hermes Agent, OpenHands, etc.) or OpenClaw. No external tools or APIs required; source-verification steps assume web access when available.
 metadata:
