@@ -1,6 +1,6 @@
 name: Check eval labels
 
-# tools/check-labels validates two things for every skill that opts in by
+# tools/check-eval-labels validates two things for every skill that opts in by
 # shipping evals/label-check.json: each rule label used by evals.json
 # (對應規則) and by the declared corpus resolves to a name the skill itself
 # declares, and each corpus 引文片段 is a real substring of its case's quote
@@ -20,7 +20,7 @@ on:
       - "skills/*/SKILL.md"
       - "skills/*/references/**"
       - "skills/*/evals/**"
-      - "tools/check-labels"
+      - "tools/check-eval-labels"
       - ".github/workflows/eval-labels.yml"
   push:
     branches: [main]
@@ -28,7 +28,7 @@ on:
       - "skills/*/SKILL.md"
       - "skills/*/references/**"
       - "skills/*/evals/**"
-      - "tools/check-labels"
+      - "tools/check-eval-labels"
       - ".github/workflows/eval-labels.yml"
   workflow_dispatch:
 
@@ -36,7 +36,7 @@ permissions:
   contents: read
 
 jobs:
-  check-labels:
+  check-eval-labels:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -46,4 +46,4 @@ jobs:
         uses: astral-sh/setup-uv@v5
 
       - name: Validate eval labels and corpus parsing contract
-        run: uv run tools/check-labels --all
+        run: uv run tools/check-eval-labels --all

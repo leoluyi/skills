@@ -113,9 +113,9 @@ a later aggregate.
   rewrite 案，再跑一輪並保留原始輸出。在那之前，這一項沒有可看的東西。補 rewrite 案要動 key，
   所以它跟著上面那批走，不另開。
 
-## `tools/annotate` 的第二個用途 — 人機判定盲測
+## `tools/annotate-evals` 的第二個用途 — 人機判定盲測
 
-已落地的 `tools/annotate` 判的是 **AI 味**：這句讀起來像不像 AI 的手筆（設計選擇記在
+已落地的 `tools/annotate-evals` 判的是 **AI 味**：這句讀起來像不像 AI 的手筆（設計選擇記在
 design-notes）。第二個用途問的是另一件事——**這段究竟是不是 AI 寫的**。同一個問作者的迴圈，
 不同的問題；而後者是驗證任何人機判定主張的唯一路線。
 
@@ -182,8 +182,8 @@ design-notes）。第二個用途問的是另一件事——**這段究竟是不
   文件裡。帳本已經知道哪些判讀還開著，這道閘有現成的依據。依賴 (C)。
 
 不要重蓋：`evals.json` 的讀寫與報告渲染在 `tools/eval` 已經有了，問作者的迴圈與落帳在
-`tools/annotate` 自己的 `--card` / `--record` 與帳本也已經有了。新的只有盲的那一層。另外，
-root [`backlog.md`](../../backlog.md) 把 `tools/add-case` 排在「annotate 落地 ＋ 一輪真實 sweep」
+`tools/annotate-evals` 自己的 `--card` / `--record` 與帳本也已經有了。新的只有盲的那一層。另外，
+root [`backlog.md`](../../backlog.md) 把 `tools/add-case` 排在「annotate-evals 落地 ＋ 一輪真實 sweep」
 之後才決定——兩個前置現在都到齊了，而帳本加渲染這條寫入端已經蓋掉它原本想做的事，那一項該下
 結論而不是接著蓋。
 

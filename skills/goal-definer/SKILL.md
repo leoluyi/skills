@@ -9,9 +9,7 @@ description: >-
   independently verifiable. Route existing plans to plan-to-goal, plan authoring
   to plan mode, and small tasks to ordinary prompting.
 app-description: >-
-  把模糊的任務描述訪談成六元素 goal prompt（Outcome、Verification、Constraints、Boundaries、Iteration
-  Policy、Blocked Stop Condition），讓 agent 能自己跑好幾個小時不偏離、不提早收工。拒絕「更好」「更完整」這類模糊詞，逼到另一個 agent
-  能自行驗證完成為止。觸發：「幫我把這個任務寫成 agent 可以自己跑的目標」、turn this into a goal I can run overnight。
+  把模糊的長任務逐欄訪談成六元素 goal prompt（成果、驗證、限制、邊界、迭代策略、停止條件），問到另一個 agent 能自行驗證完成為止。觸發：「幫我把這個任務寫成 agent 可以自己跑的目標」、turn this into a goal I can run overnight。
 version: 1.0.0
 license: MIT
 compatibility: Any AI coding assistant that supports agentskills.io SKILL.md format (Claude Code, Cursor, VS Code Copilot, Hermes Agent, OpenHands, etc.) or OpenClaw. No external tools or APIs required.

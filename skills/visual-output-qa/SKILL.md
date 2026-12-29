@@ -4,6 +4,8 @@ description: >-
   Review rendered visual artifacts against one shared delivery standard.
   Use after producing or materially editing SVG, browser-rendered HTML, exported graphics, PPTX, PDF, or other fixed-layout visual output, and when the user asks to 檢查爆版、裁切、碰撞、字型、缺字、對比或交付品質.
   Do not invoke for choosing a visual style, writing slide content, or reviewing prose without a rendered artifact.
+app-description: >-
+  檢查已渲染視覺成品的交付品質，適用 SVG、HTML、匯出圖檔、PPTX、PDF 等固定版面。產出或大改之後使用，或使用者要求檢查爆版、裁切、碰撞、字型、缺字、對比時觸發。不負責選視覺風格、寫投影片內容，也不審沒有渲染成品的文字。
 license: MIT
 metadata:
   author: Lu Yi

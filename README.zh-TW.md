@@ -60,10 +60,10 @@ npx skills update --all
 ```bash
 git clone git@github.com:leoluyi/skills.git ~/.skills
 cd ~/.skills
-tools/sync-skills
+tools/link-skills
 ```
 
-`tools/sync-skills` 會把每個 `skills/<name>/` 分別連進 `~/.claude/skills/<name>/`（Claude Code、Cursor）與 `~/.agents/skills/<name>/`（Codex、OpenHands），拒絕覆蓋真實目錄，並清掉失效的連結。
+`tools/link-skills` 會把每個 `skills/<name>/` 分別連進 `~/.claude/skills/<name>/`（Claude Code、Cursor）與 `~/.agents/skills/<name>/`（Codex、OpenHands），拒絕覆蓋真實目錄，並清掉失效的連結。
 
 <!-- CATALOG:START -->
 ## 技能目錄
@@ -149,7 +149,7 @@ Clone 這個 repo，接進 Claude Code 做本機開發：
 ```bash
 git clone git@github.com:leoluyi/skills.git ~/.skills
 cd ~/.skills
-tools/sync-skills
+tools/link-skills
 ```
 
 ### 目錄結構
@@ -172,17 +172,18 @@ tools/sync-skills
 | 腳本 | 用途 |
 |--------|---------|
 | `tools/new-skill <name>` | 建立新技能骨架（SKILL.md ＋ eval 範本 ＋ 下一步提示）。 |
-| `tools/sync-skills` | 為每個技能建立 symlink，連進 `~/.claude/skills/`（Claude Code、Cursor）**與** `~/.agents/skills/`（Codex、OpenHands）。離線／內網替代做法。 |
-| `tools/archive-skill <name>` | 用 `git mv` 把技能（含 evals）搬進 `_archive/`。 |
+| `tools/link-skills` | 為每個技能建立 symlink，連進 `~/.claude/skills/`（Claude Code、Cursor）**與** `~/.agents/skills/`（Codex、OpenHands）。離線／內網替代做法。 |
+| `tools/archive-skill <name>` | 用 `git mv` 把技能（含 evals）搬進 `_archive/`。**執行後會直接 commit。** |
 | `tools/usage-report [days]` | 統計 `~/.claude/projects/` transcript 裡的技能觸發次數。預設 90 天。 |
 | `tools/eval validate <name> \| --all` | 純靜態驗證 eval fixture 與可選設定，不呼叫模型。 |
 | `tools/eval trigger <name>` | 依 `evals/trigger-queries.json` 檢查 description 呼叫邊界。 |
 | `tools/eval quick <name> [--ids ...]` | 對代表案例做快速單臂回歸檢查。 |
 | `tools/eval gate <name> --baseline REF` | 使用 baseline cache 的 adaptive blind A/B 回歸閘門。加 `--ids` 可做受限一輪診斷。 |
-| `tools/check-labels <name> \| --all` | 唯讀的 eval 標籤衛生檢查：`evals.json`／corpus 用到的規則名稱都要對得上真實規則，corpus 的引文片段要是原文的精確子字串。需 `evals/label-check.json` 才啟用。 |
+| `tools/check-eval-labels <name> \| --all` | 唯讀的 eval 標籤衛生檢查：`evals.json`／corpus 用到的規則名稱都要對得上真實規則，corpus 的引文片段要是原文的精確子字串。需 `evals/label-check.json` 才啟用。 |
 | `tools/check-invocation <name> \| --all` | 唯讀的呼叫模式檢查：每個技能都要有 `agents/openai.yaml`，且兩套 harness 的宣告一致（`disable-model-invocation` 對 `policy.allow_implicit_invocation`）。全 repo 適用，不需啟用宣告。 |
-| `tools/annotate <name> [--ids 15,18-20]` | 盲判讀：把 case 的引文剝掉 expectation 與規則名後呈現，收 1-4 的 AI 指數與一句理由，寫進 `evals/annotations.json`。帳本再渲染進 `evals/judged-cases.md` 的 `annotate:begin/end` 區段；`--check` 在渲染過期時 exit 1。 |
-| `tools/build-docs` | 從 `skills/*/catalog.md` 重新產生 `docs/index.html`、`docs/skills.json`，以及兩份 README 的技能目錄表格。 |
+| `tools/annotate-evals <name> [--ids 15,18-20]` | 盲判讀：把 case 的引文剝掉 expectation 與規則名後呈現，收 1-4 的 AI 指數與一句理由，寫進 `evals/annotations.json`。帳本再渲染進 `evals/judged-cases.md` 的 `annotate:begin/end` 區段；`--check` 在渲染過期時 exit 1。 |
+| `tools/build-catalog` | 從 `skills/*/catalog.md` 重新產生 `docs/index.html`、`docs/skills.json`，以及兩份 README 的技能目錄表格。 |
+| `tools/package-for-claude-app [<name>... \| --all \| --list]` | 把技能打包成 `dist/<name>.zip`，供 Claude app（Desktop／claude.ai）上傳。不帶參數會開選單。詳見 [tools/README.md](tools/README.md)。 |
 
 硬規則、永遠載入的部分在 **[CLAUDE.md](CLAUDE.md)**。完整撰寫指南（結構、frontmatter 陷阱、命名、可攜性、測試紀律）在 **[engineering-guidelines.md](engineering-guidelines.md)**。想貢獻的話，請先讀 **[CONTRIBUTING.md](CONTRIBUTING.md)**。
 

@@ -696,7 +696,7 @@ def render_region(entries: list[dict]) -> str:
         return ""
     intro = (
         "## 逐案判讀（工具產出）\n\n"
-        "以下由 `tools/annotate` 產生，資料來源是 `evals/annotations.json`——"
+        "以下由 `tools/annotate-evals` 產生，資料來源是 `evals/annotations.json`——"
         "要修改請改帳本，不要改這一段。與上方手寫條目的差別在來源："
         "這些判讀是為了裁決 run 與答案卡的分歧而做的盲判，不早於 eval run，"
         "因此它們量的是答案卡的正確性，"
@@ -1357,7 +1357,7 @@ def _session(
         if remaining:
             spec = ",".join(str(i) for i in remaining)
             print(
-                f"下次接續：uv run tools/annotate {args.skill} --ids {spec}",
+                f"下次接續：uv run tools/annotate-evals {args.skill} --ids {spec}",
                 file=sys.stderr,
             )
     return 0

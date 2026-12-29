@@ -1,0 +1,35 @@
+name: Check Claude app packaging
+
+# Every skill must be packageable for the Claude app, which caps descriptions at
+# 200 characters and restricts names. Repo-wide, no opt-in. The rule lives in
+# engineering-guidelines.md, "Claude app packaging".
+
+on:
+  pull_request:
+    paths:
+      - "skills/*/SKILL.md"
+      - "tools/package-for-claude-app"
+      - ".github/workflows/app-skills-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "skills/*/SKILL.md"
+      - "tools/package-for-claude-app"
+      - ".github/workflows/app-skills-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-app-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Validate Claude app description and name limits
+        run: uv run tools/package-for-claude-app --list

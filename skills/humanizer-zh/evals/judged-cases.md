@@ -1,6 +1,6 @@
 # Judged cases
 
-Ground-truth cases the user has already ruled on. Each records the source material, the verdict, what the verdict turned on, and the rule it produced. The hand-written sections below pre-date the eval run, so a green result on them measures user value, not internal consistency. The generated section at the end of this file does not — it collects blind verdicts taken by `tools/annotate` to settle disagreements between a run and the answer key, and so measures whether the key is right. Both are the user's judgment; only their relation to the run differs.
+Ground-truth cases the user has already ruled on. Each records the source material, the verdict, what the verdict turned on, and the rule it produced. The hand-written sections below pre-date the eval run, so a green result on them measures user value, not internal consistency. The generated section at the end of this file does not — it collects blind verdicts taken by `tools/annotate-evals` to settle disagreements between a run and the answer key, and so measures whether the key is right. Both are the user's judgment; only their relation to the run differs.
 
 ## 對讀者說教 — 第二人稱教練口吻
 
@@ -130,7 +130,7 @@ Note this is *not* the 量詞 axis. 條 vs 個/支 as a classifier question belo
 
 ## 逐案判讀（工具產出）
 
-以下由 `tools/annotate` 產生，資料來源是 `evals/annotations.json`——要修改請改帳本，不要改這一段。與上方手寫條目的差別在來源：這些判讀是為了裁決 run 與答案卡的分歧而做的盲判，不早於 eval run，因此它們量的是答案卡的正確性，不是使用者價值。每則只呈現引文與文體，判讀當下作者未看到該案的 expectation、規則名或 bucket。指數 3 與 4 一定附理由；1 與 2 不強制，因此沒有「What the verdict turned on」的條目是作者沒給，不是漏掉。
+以下由 `tools/annotate-evals` 產生，資料來源是 `evals/annotations.json`——要修改請改帳本，不要改這一段。與上方手寫條目的差別在來源：這些判讀是為了裁決 run 與答案卡的分歧而做的盲判，不早於 eval run，因此它們量的是答案卡的正確性，不是使用者價值。每則只呈現引文與文體，判讀當下作者未看到該案的 expectation、規則名或 bucket。指數 3 與 4 一定附理由；1 與 2 不強制，因此沒有「What the verdict turned on」的條目是作者沒給，不是漏掉。
 
 與 key 相左的案子會有第二則「複審」條目，縮排在該案底下。複審是**解盲**的——作者看過 key、expectation 與規則名之後才判——所以它量的不是 AI 味，而是錯的一方是誰。盲判條目一律保留：複審不覆蓋它，兩者並存才看得出作者在看到答案之前想的是什麼。
 

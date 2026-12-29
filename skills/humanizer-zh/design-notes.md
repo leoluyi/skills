@@ -155,7 +155,7 @@ The genre axis exists to gate exactly one rule, `作者隱身`, and nothing else
 
 A phrase-scanner script was considered and rejected. Evidence: no runtime detection script exists in any of the four surveyed humanizer/skill projects; Codex's own guidance prefers instructions over scripts unless determinism is required; and this skill's observed failures are all judgment-tier, not lookup-tier, so a word-list scanner would not have caught them. `uv` is also not a safe runtime assumption — it is preinstalled only in Codex cloud images, not on a developer's machine.
 
-Revisit only if a real 詞表層漏抓 shows up in the evals. Dev-side tooling is a different question and is welcome: `tools/check-labels` ships with this round.
+Revisit only if a real 詞表層漏抓 shows up in the evals. Dev-side tooling is a different question and is welcome: `tools/check-eval-labels` ships with this round.
 
 ## External sources drawn on
 
@@ -183,9 +183,9 @@ Three files, none replacing another:
 | `evals/judged-cases.md` | why a given rule is shaped the way it is |
 | `evals/annotations.json` | what the author judged, case by case — the ledger `judged-cases.md` renders from |
 
-`tools/check-labels` validates both instruments against the rule names the skill actually declares (derived from `zh-rules.md` headings and `hidden-author.md`, so there is no separate manifest to drift), plus the corpus 解析契約 — every 引文片段 must be an exact substring of its clean quote, `全文` excepted. Since 2026-07-30 the extraction is declared in `evals/label-check.json` rather than hardcoded in the tool, which is also what makes the gate opt-in for other skills; that file names the *files and regexes*, never the rule names, so the no-drift property is unchanged.
+`tools/check-eval-labels` validates both instruments against the rule names the skill actually declares (derived from `zh-rules.md` headings and `hidden-author.md`, so there is no separate manifest to drift), plus the corpus 解析契約 — every 引文片段 must be an exact substring of its clean quote, `全文` excepted. Since 2026-07-30 the extraction is declared in `evals/label-check.json` rather than hardcoded in the tool, which is also what makes the gate opt-in for other skills; that file names the *files and regexes*, never the rule names, so the no-drift property is unchanged.
 
-### tools/annotate — 判讀儀器的設計選擇（2026-08-01）
+### tools/annotate-evals — 判讀儀器的設計選擇（2026-08-01）
 
 把「這句有沒有 AI 味」問給作者、把答案存成可重跑資料的工具。它存在的理由是成本：一輪
 sweep 要判 36 案，逐案手抄進散文檔的謄寫稅高到讓 sweep 停擺過一次。實作與最初的構想有幾處
@@ -218,11 +218,11 @@ sweep 要判 36 案，逐案手抄進散文檔的謄寫稅高到讓 sweep 停擺
 三段；agent 相容不是移植 UI，是把三段拆開讓 agent 當啞管道。`--record` 重跑 `build_card`
 驗證後才落帳，從不信任呼叫端上一次 `--card` 的輸出。tty 閘只繞這一條。
 
-**單檔 1038 行是刻意的**（`check-labels` 的 395 行是這個 repo 的實質上限）。其中 153 行空行，
+**單檔 1038 行是刻意的**（`check-eval-labels` 的 395 行是這個 repo 的實質上限）。其中 153 行空行，
 其餘大半是記錄反例的 docstring——ids 45/48 把引號放在規則名裡、ids 31/41 引文內有巢狀引號，
 這兩組正是「span 抽取不能用 regex」的證據，而它們都不在 sweep 目標裡，砍掉不會立刻被發現。
 五個關注點（config／extract／ledger／render／loop）一條線讀得下來，拆 package 還要連帶改名
-（`tools/annotate` 與 `tools/annotate/` 撞名）。
+（`tools/annotate-evals` 與 `tools/annotate-evals/` 撞名）。
 
 **三案（ids 2、4、12）的 prompt 形狀無法在不洩題的前提下剝乾淨**，標為 needs-manual、不進判讀
 流。這份名單是 fixture 不變式——它一變就代表有人改了 prompt 形狀，剝離邏輯要重讀。

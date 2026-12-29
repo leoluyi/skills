@@ -31,11 +31,11 @@ whether the corpus stays a regression guard (see the saturation item in
 [`skills/humanizer-zh/backlog.md`](skills/humanizer-zh/backlog.md)); a saturated fixture
 does not earn a harness.
 
-**`tools/add-case` 排在 `annotate` 後面，先不列為待辦。** 它要做的事——用固定格式把一則已判讀的
-case 追加進去，免去手改 JSON——與 `annotate` 的寫入端重疊：`annotate` 本來就要把 有/沒有 的判讀
+**`tools/add-case` 排在 `annotate-evals` 後面，先不列為待辦。** 它要做的事——用固定格式把一則已判讀的
+case 追加進去，免去手改 JSON——與 `annotate-evals` 的寫入端重疊：`annotate-evals` 本來就要把 有/沒有 的判讀
 結果寫進 `evals/judged-cases.md`。先蓋一個獨立工具，很可能蓋出一段之後要刪的重複程式。
 
-順序因此固定：`annotate` 先落地，用一輪真實的 sweep 之後再看「追加 case」這件事還缺什麼。真的
+順序因此固定：`annotate-evals` 先落地，用一輪真實的 sweep 之後再看「追加 case」這件事還缺什麼。真的
 還缺，那時的需求會是具體的，而不是現在這個從對稱性推出來的猜測。這一項留在 repo 層而不是掛在
 humanizer-zh 底下：`evals/judged-cases.md` 在 `infographic-design` 也有一份，追加格式不屬於單一
 skill。
@@ -43,7 +43,7 @@ skill。
 ## Per-skill backlogs
 
 - [`skills/humanizer-zh/backlog.md`](skills/humanizer-zh/backlog.md) — the remaining instrument
-  items (they batch, see above), the behaviour changes, and `tools/annotate` — shipped for
+  items (they batch, see above), the behaviour changes, and `tools/annotate-evals` — shipped for
   adjudication, still open as the blind 人機判定 harness
 - [`skills/blog-writing-zh/backlog.md`](skills/blog-writing-zh/backlog.md) — source-derived voice
   profile (獨立於主線之外，需要自己的 eval bar)
