@@ -39,9 +39,29 @@ Wiki 不等於適合 Markdown。
 此項僅看搜尋摘錄，未實測。
 因此 S5 的條件寫成「a wiki that takes Markdown」，不是所有 wiki。
 
+## 較新的方向：知識本體與呈現分離
+
+2026 年的討論重點，從「輸出 HTML 還是 Markdown」移向把兩者分工。
+Markdown 保存知識並由 agent 持續維護，HTML 是從它產生的 view。
+
+| 方向 | 內容 | 來源 | 查證程度 | 採用決定 |
+|---|---|---|---|---|
+| LLM Wiki | LLM 維護一組互相連結的 Markdown 頁面，新素材進來時更新相關頁面，並定期檢查矛盾、過期內容與孤兒頁 | [Karpathy, 2026-04-04][llm-wiki] | 已核對原文 | 採用「持續更新的文件以 Markdown 為正本」；wiki 維護流程不屬於本 skill |
+| Open Knowledge Format | 把 LLM Wiki 模式整理成 Markdown 加 YAML frontmatter 的開放規格 | [Google Cloud, 2026-06][okf-blog] | 已核對原文 | 不採用整套規格 |
+| OKF v0.2 信任欄位 | `sources`、`generated`、`verified`、`status`、`stale_after`，產生者與查證者分開記錄 | [okf.md 註解版規格][okf-spec] | 已核對註解版，未核對正式 SPEC.md | 採用 `sources`、`verified`、`stale_after` |
+| Self-updating docs | agent 監看 merge，比對程式碼與文件後開 docs PR | [Augment Code][self-updating] | 僅看搜尋摘錄，來源為廠商 | 不採用，適用於跟程式碼綁定的文件 |
+| Generative UI | A2UI 1.0 讓 agent 以互動畫面回應 | [Google Developers Blog][a2ui] | 已核對原文摘錄 | 不採用，處理的是 app 回應，不是長期文件 |
+
+不採用整套 OKF，是因為規格仍新：調查時為 v0.3（2026-11-18），從 v0.1 到 v0.3 約五個月。
+本 skill 也不產出 OKF 必填的 `type`，因此輸出不宣稱符合 OKF。
+
+`stale_after` 在沒有已知事件時採六個月或十二個月，這是本 skill 自訂的預設值，沒有外部依據。
+
 ## 對 skill 規則的影響
 
-- 有來源支持的場景已納入 S5 的三類 Markdown 條件。
+- 有來源支持的場景已納入 S5 的 Markdown 條件。
+- 會持續更新或屬於一組知識頁面的文件，以 Markdown 為正本，HTML 由它產生。
+- S6 要求新文件與整份重構的文件記錄三個信任欄位。
 - 「一份內容輸出多種格式」只納入一部分：使用者同時要兩種格式時，Markdown 是正本。
 - 草稿與短文件未納入，因為多半不是本 skill 的產出。
 
@@ -51,6 +71,11 @@ Wiki 不等於適合 Markdown。
 - 格式對 LLM 理解準確度的影響尚未調查。
 - 倡議文章反映作者的工作方式，不是對照實驗。
 
+[llm-wiki]: https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
+[okf-blog]: https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing
+[okf-spec]: https://okf.md/spec/
+[self-updating]: https://www.augmentcode.com/guides/self-updating-documentation-docs-agents-sync
+[a2ui]: https://developers.googleblog.com/a2ui-10-build-delightful-fast-reliable-agentic-experiences/
 [wtd]: https://www.writethedocs.org/guide/docs-as-code/
 [google]: https://google.github.io/styleguide/docguide/philosophy.html
 [thariq]: https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/

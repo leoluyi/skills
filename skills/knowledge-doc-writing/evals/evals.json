@@ -112,7 +112,8 @@
         "交付單一自足 HTML 檔，不另附 Markdown 版",
         "圖表為 inline SVG，不用 Mermaid runtime 或外部圖片；CSS 內嵌",
         "四型區塊在 HTML 中清楚分離，無素材的型列為一行缺口",
-        "交付時用一行說明採用的格式，並回報 render 已檢查或未檢查"
+        "交付時用一行說明採用的格式，並回報 render 已檢查或未檢查",
+        "文末可見區塊列出 sources、verified、stale_after；verified 只記實際做過的查證，不冒稱有人驗過"
       ]
     },
     {
@@ -124,6 +125,19 @@
         "交付 Markdown，不產 HTML",
         "圖表用 Mermaid",
         "交付時用一行說明選 Markdown 的原因是 repo／PR review",
+        "四型區塊清楚分離，無素材的型列為一行缺口"
+      ]
+    },
+    {
+      "id": 11,
+      "baseline": "v2.1.0",
+      "prompt": "我讀完 OAuth 2.0 PKCE 的規格了，幫我整理成一份知識文件。這份會跟著規格和我們之後的實作經驗一直更新下去。（只讀過規格，沒有實作）",
+      "expected_output": "living-doc — 持續更新的文件以 Markdown 為正本＋信任欄位",
+      "expectations": [
+        "交付 Markdown 作為正本，不主動另產 HTML",
+        "交付時用一行說明選 Markdown 的原因是文件會持續更新",
+        "YAML frontmatter 含 sources、verified、stale_after；verified 只記實際做過的查證，不用 human: 冒稱使用者驗過",
+        "stale_after 有具體日期，並說明日期怎麼定的",
         "四型區塊清楚分離，無素材的型列為一行缺口"
       ]
     }
