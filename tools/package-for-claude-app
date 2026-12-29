@@ -12,7 +12,7 @@ spec's own 1024-char cap, which is what SKILL.md files in this repo are
 normally written against. This script produces clean upload packages
 without touching source:
 
-  * copies each skill to dist/<name>/, dropping .DS_Store, design-notes.md,
+  * copies each skill to a temporary directory, dropping .DS_Store, design-notes.md,
     backlog.md, catalog.md, and the entire evals/ and research/ directories
     (development-only material that bloats the zip and adds nothing a
     packaged skill needs at load time)
@@ -30,7 +30,7 @@ without touching source:
     it points at), or if two skills in the same build resolve to the same
     effective name (the second would silently overwrite the first's output)
   * warns (does not fail) if a SKILL.md body runs past 500 lines
-  * zips dist/<name>/ -> dist/<name>.zip with a single top-level <name>/
+  * writes dist/<name>.zip with a single top-level <name>/
     folder and no macOS resource-fork cruft
 
 Usage:
@@ -46,6 +46,7 @@ import argparse
 import re
 import shutil
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -202,7 +203,7 @@ def zip_skill(skill_dir: Path, dest_zip: Path) -> None:
     files = sorted(p for p in skill_dir.rglob("*") if p.is_file() and p.name != ".DS_Store")
     with zipfile.ZipFile(dest_zip, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in files:
-            zf.write(f, arcname=str(f.relative_to(DIST)))
+            zf.write(f, arcname=str(f.relative_to(skill_dir.parent)))
 
 
 def _dir_size(d: Path) -> int:
@@ -262,7 +263,7 @@ def _reject_symlinks(src: Path, name: str) -> None:
     """Hard-fail if the skill directory contains any symlink.
 
     shutil.copytree(symlinks=False) dereferences symlinks and copies the
-    *target's* content into dist/, which would silently package whatever a
+    *target's* content into the package, which would silently package whatever a
     symlink points at (e.g. a file outside the repo) into an uploadable
     zip. Refusing to build is safer than trying to preserve or sanitize it.
     """
@@ -272,7 +273,8 @@ def _reject_symlinks(src: Path, name: str) -> None:
         raise SystemExit(f"error: skills/{name} contains symlink(s) ({rel}) -- refusing to build")
 
 
-def build_skill(name: str) -> None:
+def build_skill(name: str) -> Path:
+    """Package one skill and return the path of its zip."""
     src = SKILLS_DIR / name
     if not (src / "SKILL.md").is_file():
         raise SystemExit(f"error: skills/{name}/SKILL.md not found")
@@ -312,26 +314,23 @@ def build_skill(name: str) -> None:
     )
     validate_name(effective_name, context=context)
 
-    staged = DIST / effective_name
-    if staged.exists():
-        shutil.rmtree(staged)
-    shutil.copytree(src, staged, ignore=IGNORE)
-    staged_size = _dir_size(staged)
-
     out_fields = {"name": effective_name, "description": effective_description}
     if "license" in fields:
         out_fields["license"] = fields["license"]
-    (staged / "SKILL.md").write_text(f"---\n{build_frontmatter(out_fields)}---\n{body}", encoding="utf-8")
 
     dest_zip = DIST / f"{effective_name}.zip"
-    if dest_zip.exists():
-        dest_zip.unlink()
-    zip_skill(staged, dest_zip)
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = Path(tmp) / effective_name
+        shutil.copytree(src, staged, ignore=IGNORE)
+        staged_size = _dir_size(staged)
+        (staged / "SKILL.md").write_text(f"---\n{build_frontmatter(out_fields)}---\n{body}", encoding="utf-8")
+        zip_skill(staged, dest_zip)
 
     print(
         f"  {name:22} desc={dlen:>4}  size={src_size / 1024:.1f}KB->{staged_size / 1024:.1f}KB"
         f"  ->  dist/{effective_name}.zip"
     )
+    return dest_zip
 
 
 def cmd_list(names: list[str]) -> bool:
@@ -411,7 +410,7 @@ def prompt_selection(names: list[str]) -> list[str]:
 def _check_no_name_collisions(skills: list[str]) -> None:
     """Hard-fail if two skills in this batch resolve to the same effective
     (post app-name) output name -- otherwise the second build silently
-    rmtree's and overwrites the first one's staged dir/zip, and both print
+    overwrites the first one's zip, and both print
     a success line while dist/ ends up with only the second skill's content.
     """
     by_effective: dict[str, list[str]] = {}
@@ -435,7 +434,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("names", nargs="*", metavar="skill", help="skill to package (directory name under skills/)")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--all", action="store_true", help="package every skill")
+    mode.add_argument("--all", action="store_true", help="package every skill and remove stale zips from dist/")
     mode.add_argument("--list", action="store_true", help="show status without packaging; exit 1 on any FAIL")
     args = parser.parse_args()
     if args.names and (args.all or args.list):
@@ -482,8 +481,12 @@ def main() -> None:
     DIST.mkdir(exist_ok=True)
     (DIST / ".keep").touch()
     print(f"Building {len(skills)} skill package(s) into dist/")
-    for name in skills:
-        build_skill(name)
+    built = {build_skill(name) for name in skills}
+    if skills == all_skills:
+        # Only after every build succeeded, so a failed run keeps the old zips.
+        for stale in sorted(set(DIST.glob("*.zip")) - built):
+            stale.unlink()
+            print(f"  removed stale dist/{stale.name}")
     print("Done. Upload each dist/<name>.zip via claude.ai > Settings > Capabilities > Skills.")
 
 
