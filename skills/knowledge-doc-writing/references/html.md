@@ -74,8 +74,8 @@ model 回傳 `frames` 時，script 會加上播放、逐格與時間軸，並讓
 <div class="explorer" data-model="tiny-pool" data-tick="800">
   <p>使用中 <b data-out="poolCount">2</b>，排隊 <b data-out="queueCount">1</b>　<b data-out="hook">排隊</b></p>
   <figure><svg viewBox="0 0 400 110">
-    <rect data-zone="queue" data-tone="warn" x="10" y="30" width="180" height="70" …/>
-    <rect data-zone="pool" data-tone="b" x="210" y="30" width="180" height="70" …/>
+    <rect data-zone="queue" data-tone="warn" x="10" y="30" width="180" height="70" fill="#FBF3E4" stroke="#B97514"/>
+    <rect data-zone="pool" data-tone="b" x="210" y="30" width="180" height="70" fill="#E3F2F1" stroke="#0E7C7B"/>
     <g data-static>…手繪關鍵時刻的項目，給沒有 JS 與轉檔時看…</g>
   </svg><figcaption>…連線歸還得比請求來得慢，池子一滿，新請求只能排隊。</figcaption></figure>
 </div>
