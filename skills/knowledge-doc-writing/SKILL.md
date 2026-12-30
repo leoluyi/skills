@@ -75,23 +75,27 @@ The two answers mechanically point to exactly one type:
 Produce an auditable **material → section assignment table**. Rules:
 
 - **One passage spanning two quadrants is a split signal:** split it and place each half in its own section — never inline-mix.
-- **A quadrant with no material routed into it is a gap:** mark it as pending (e.g. "pending actual deployment"), never fabricate content to fill it.
-- **Sub-route pitfalls/steps by reversibility:** reversible, safe operations → a tutorial callout; irreversible, production-risk operations → a how-to warning.
+- **A quadrant with no material routed into it is a gap:** mark it as pending (e.g. "pending actual deployment"), never fabricate content to fill it. Steps count as material only when the user ran them or supplied them; a user who has only read or evaluated the topic leaves both tutorial and how-to as gaps, even when official docs publish a procedure.
+- **Sub-route pitfalls/steps by reversibility:** reversible, safe operations → a tutorial callout; irreversible, production-risk operations → a how-to warning. Every pitfall gets its callout or warning there, even when explanation also covers its cause.
 
 **Completion criterion:** every piece of material in the document has been run through both questions, assigned to exactly one of the four types, and logged in the assignment table; material spanning two quadrants has been split and placed; every one of the four types is explicitly marked either "material-supported" or "gap + pending condition" — no third state. Starting to write any section without the assignment table backing it is a failure.
 
 ## S3. The Four Sections: Only Write What the Material Supports, Write Each to Full Purity
 
-Per the S2 assignment, **only write sections with material support**, and hold each to its boundary. A gap-type section gets one line noting the gap, not prose. The full generation rules for all four types, good/bad examples, the five-piece comparison recipe, digestion-module technique, and the opt-in appendix format live in [references/blocks.md](references/blocks.md) — **read it before writing any section**. Below are the boundary specs per type (purity isn't delegated to the linked file — it's written into the completion criterion):
+Per the S2 assignment, **only write sections with material support**, and hold each to its boundary. A gap-type section gets one line noting the gap, not prose. The full generation rules for all four types, good/bad examples, the five-piece comparison recipe, digestion-module technique, and the opt-in appendix format live in [references/blocks.md](references/blocks.md) — **read it before writing any section**.
 
-- **explanation** (understanding-oriented, the only section allowed to carry judgment): a three-part What/Why argument (positioning / the problem it solves / core functional requirements — written as full-sentence paragraphs, not noun-phrase bullets) **plus a five-piece comparative recipe as an internal device** (definition → behavioral/responsibility boundary → comparative analysis → boundary-judgment table → decision framework, including substantive content on "when not to use this" — **it never becomes its own top-level scaffold**); ADR-style decision rationale (context / options / consequences / basis) woven into the argument and pointing back to earlier stated facts, not broken out as a separate module; mental models and analogies, common misconceptions, and argumentative discipline (every judgment sentence has prior context, a stated reason, or a source). It opens with the **memory hooks**: the few keywords the reader should still recall after closing the document, each with one causal sentence and one recall cue. Choose them before drafting or drawing anything; the body, figure captions, and closing summary reuse the same keywords. The opt-in appendix lives here (see below).
+**Short-material rule, checked first:** when the user hands over only a few sentences to write up, the document is about one screen: opener, hooks, one or two paragraphs on why it works and when not to use it, one diagram if it helps, one-line gaps for every other type, a closing sentence, and sources. Check the facts against the source, but keep the topic as wide as the user's sentences: a reference table, misconceptions, or further reading appears only when those sentences contain it. This rule replaces the full recipe below; the S5 choice of visuals still applies, so a hook about a changing quantity keeps its playback and key-moments table.
+
+Below are the boundary specs per type (purity isn't delegated to the linked file — it's written into the completion criterion):
+
+- **explanation** (understanding-oriented, the only section allowed to carry judgment): a three-part What/Why argument (positioning / the problem it solves / core functional requirements — written as full-sentence paragraphs, not noun-phrase bullets) **plus a five-piece comparative recipe as an internal device** (definition → behavioral/responsibility boundary → comparative analysis → boundary-judgment table → decision framework, including substantive content on "when not to use this" — **it never becomes its own top-level scaffold**); decision rationale (context / options / consequences / basis) woven into ordinary paragraphs and pointing back to earlier stated facts, with no ADR heading, table, or field list; when the topic is a tool, the comparison includes doing the same job by hand; mental models and analogies, common misconceptions, and argumentative discipline (every judgment sentence has prior context, a stated reason, or a source). In a new or restructured document it opens with the **memory hooks**: the few keywords the reader should still recall after closing the document, starting with the phenomenon they cannot yet explain, each with one causal sentence and one recall cue. Choose them before drafting or drawing anything; the body, figure captions, and closing summary reuse the same keywords. A point-patch or format conversion keeps the original content and adds no hooks, key-moments tables, or self-tests. The opt-in appendix lives here (see below).
 - **reference** (information-oriented): **describe-only**, neutral, mirrors the product's own structure, includes flags and parameters; no recipe, no opinion, no argument.
 - **tutorial** (learning-oriented): a single safe straight line, surprises eliminated, first-person-plural imperative voice ("We…" / "Notice that…"); no explaining, no chasing completeness, no real-world branching.
 - **how-to** (task-oriented): assume competence, goal-oriented, if-then conditional branching allowed; no teaching, no digression; the heading states exactly what it demonstrates.
 
 **Opt-in modules** (a Feynman-style self-explanation, self-test questions with answers, a to-verify question list): off by default, living in **the explanation section's appendix**; the write-up technique is in blocks.md. Placing them under explanation is backed by the compass quadrant: Feynman and self-test = reflection-after-practice = cognition + at-study; to-verify = a working record of understanding gaps, likewise understanding-oriented. Two triggers turn it on: (a) the user explicitly asks for it ("check my understanding" / "add a Feynman self-explanation" / "add self-test questions" / "add a to-verify list"); (b) the exception clause — the input material (e.g. a conversation transcript) contains an unresolved question the user flagged themselves and would otherwise be lost, in which case the to-verify list is included regardless, with a concrete "how to verify this" attached to each item. Never appears in formal-document mode.
 
-**Completion criterion:** every section with material support is written to its boundary's purity — reference carries no argument and no recipe; explanation opens with memory hooks whose keywords recur in the body and the closing summary, and is argumentative prose with the five-piece recipe kept internal (a standalone five-piece scaffold appearing at the top level is a failure), and "when not to use this" has substantive content; tutorial is a single safe straight line with no real-world branching and no explaining; how-to assumes competence, allows if-then, and doesn't teach; every gap-type section is a single one-line gap note; opt-in modules appear in the explanation appendix only when triggered, and never in formal-document mode.
+**Completion criterion:** every section with material support is written to its boundary's purity — reference carries no argument and no recipe; explanation is argumentative prose with the five-piece recipe kept internal (a standalone five-piece scaffold appearing at the top level is a failure), and "when not to use this" has substantive content; in a new or restructured document it opens with memory hooks whose keywords recur in the body and the closing summary; tutorial is a single safe straight line with no real-world branching and no explaining; how-to assumes competence, allows if-then, and doesn't teach; every gap-type section is a single one-line gap note; opt-in modules appear in the explanation appendix only when triggered, and never in formal-document mode.
 
 ## S4. Keeping the Sections Separated
 
@@ -108,22 +112,27 @@ Turn cross-type content into a **cross-link**, never inline-mixed content. Detai
 
 Rules shared across all types, independent of routing — apply them no matter which section you're writing:
 
-- **Plain language first — the reader gets it on one pass.** Say it plainly rather than stacking jargon, hedging in bureaucratic register, or writing long, tangled sentences. Formal-document mode tightens the *voice* (objective statement, no first person), not the sentence difficulty — a spec-manual register is still plain. Plain doesn't mean abbreviated: use full nouns and full verbs, and write in complete sentences.
+- **Plain language first — the reader gets it on one pass.** Say it plainly rather than stacking jargon, hedging in bureaucratic register, or writing long, tangled sentences. Formal-document mode tightens the *voice* (objective statement, no first person except the tutorial's "we"), not the sentence difficulty — a spec-manual register is still plain. Plain doesn't mean abbreviated: use full nouns and full verbs, and write in complete sentences.
 - **Keep established terms in English** (API, sidecar, control plane) — standard practice in Taiwan technical writing; don't invent a Chinese translation for a term with no settled one.
 - **Three-layer continuity** (section / paragraph / list — applies to lists in every section, not just explanation): open a section with one line stating its relationship to the previous one; connect paragraphs with a transition word or a backward reference that carries the causality; every list gets a **lead-in sentence** (stating what kind of collection this is — parallel/exhaustive, sequential, or mutually exclusive), states the ordering explicitly when order is meaningful, and closes with a **wrap-up sentence** tying it back into the argument. Test: if shuffling the list and re-reading makes no readable difference while the lead-in claims an order, that ordering relationship doesn't actually exist at that level.
+- **Length follows the material** (see the short-material rule in S3).
+- **The document holds only its subject.** The assignment table, format choice, language check, render check, and rewrite note go in the delivery message, outside the document.
 - **One-line opener + one-paragraph closer**: open with a blockquote (one-sentence definition + a scope line + "Updated through YYYY-MM"); close with a one-paragraph summary (definition, strengths/weaknesses, and the decision rule, in three lines or fewer).
 - **Diagram architecture and decision paths**, with labels readable on their own: inline SVG in HTML, Mermaid in Markdown (`flowchart` for structure and decisions, `sequenceDiagram` for who calls whom in what order). When a memory hook is about a quantity or state changing over time, add a key-moments table in either format (see [references/blocks.md](references/blocks.md)). Learning-notes mode allows sparing emoji accents (✅❌⚠️); formal mode drops them.
 - **Related-but-not-expanded neighboring topics** go in a closing "Further reading": positioning, a one-sentence comparison, and any currency note (license changes, project status).
 
 **Output format:** deliver one self-contained HTML file by default; that file is the source of record.
 Read [references/html.md](references/html.md) before writing it: the fixed page shell to copy, every diagram as inline SVG, a Mermaid version beside flow and architecture diagrams, and the interactive components.
-**Animate change, draw structure.** Label each memory hook with what the reader must remember about it, then choose its visual:
+**Animate change, draw structure.** The architecture diagram is always drawn, whether or not a hook is about it. Then label each memory hook with what the reader must remember about it, and choose its visual:
 
 - **A quantity or state building up or shifting** (a queue filling, load spiking, replicas rolling over): a playback. An HTML document with at least one such hook includes a playback for the one hardest to grasp from a still picture.
-- **An order of events**: a numbered list or static diagram; a walkthrough when the reader has to match each step against a diagram, code, or table.
+- **An order of events**: in HTML, a walkthrough when readers need to follow it station by station or match each step against a diagram, code, or table; otherwise a numbered list or static diagram.
 - **A structure** (layout, ownership, connections): a static figure.
+- **How a result depends on an input**: a slider when trying values shows something a small table does not.
 
 When the material gives only a formula or before-and-after numbers, derive the steps in between from them and label the playback as illustrative; that is a worked example, not fabrication.
+The same goes for what a mechanism normally does past its limit, such as a full pool making new callers wait: show it and state the assumption, instead of stopping at "over the limit".
+Commands that differ by the reader's environment go in tabs, copied exactly from the material.
 Each playback, walkthrough, or slider serves one hook: its keyword appears on screen at the turning point, and the caption closes with the hook's causal sentence.
 In a playback, show the individual items, where each one is, and the counts changing step by step, until a reader can point at the screen and explain why it happened.
 Layer motion over static content that is complete without it, including the key-moments table. This keeps the page printable and convertible to Markdown.
@@ -141,7 +150,27 @@ State the chosen format in one line on delivery; when a Markdown condition decid
 
 **Check the rendered HTML before delivery:** use the `visual-output-qa` skill when it is available. Otherwise open the file in a browser at desktop and mobile widths and fix clipped content, unreadable contrast, and broken links. If no browser is available, say the render was not checked.
 
-**Completion criterion:** the whole document reads plainly on one pass, with established terms kept in English; every list in every section has a lead-in and a wrap-up sentence, with meaningful ordering stated explicitly; there's a one-sentence blockquote opener and a one-paragraph closer; architecture and decisions are diagrammed and readable on their own; a hook about change over time has its key-moments table in either format; the output is HTML unless a listed Markdown condition or a point-patch input format applies, and the chosen format is stated; in HTML the four types stay separated, diagrams are inline SVG, flow and architecture diagrams carry a matching Mermaid version, a hook about a quantity or state changing has a working playback that shows its keyword at the turning point, structure stays a static figure, all knowledge is present without JavaScript, and the render has been checked or reported as unchecked.
+**Completion criterion:** go through this list against the finished document and fix every miss before delivery.
+
+New or restructured document, either format:
+
+- The architecture is drawn as a diagram with every component the text names (Mermaid in Markdown, inline SVG in HTML). A table does not replace it.
+- When a hook is about a quantity or state changing, there is a key-moments table with a number in every row: before, the turning point with its keyword in bold, the consequence, and after recovery when the material says how the event ends. A limited resource has separate in-use and waiting columns, including the row where it is exactly full and nothing waits.
+- The closing summary uses every hook keyword from the opening.
+
+HTML only:
+
+- With such a hook, a playback steps through the same moments and numbers as the table and shows the keyword at the turning point.
+- A process readers need to follow station by station has a walkthrough; structure stays a static figure.
+- The static figure, default numbers, and caption all show the turning point, and all knowledge is present without JavaScript.
+- Diagrams are inline SVG, flow and architecture diagrams carry a matching Mermaid version, and the four types stay separated.
+- The render has been checked or is reported as unchecked.
+
+Every document:
+
+- It reads plainly on one pass, with established terms kept in English, at a length in proportion to the material, and holds no notes about how it was produced.
+- It has a one-sentence blockquote opener and a one-paragraph closer; every list has a lead-in and a wrap-up sentence, with meaningful ordering stated.
+- The output is HTML unless a listed Markdown condition or a point-patch input format applies, and the delivery message states the format.
 
 ## S6. Final Check: Functional Quality Before Depth
 
@@ -163,7 +192,7 @@ Accuracy / completeness / consistency / usefulness / precision. Item by item:
 - **No fabricated URLs or sources**; when unsure, say so. **No unearned assertions**: every judgment sentence carries at least one of prior context, a stated reason, or a source.
 - **Examples aren't exempt**: example sentences supplied by the user are held to the same standard as the body text — flag and fix broken phrasing in them too.
 
-**De-AI pass:** **call `humanizer-zh` first when it's available** — it's the authoritative source for the language judgment call, so run its detect/edit-in-place modes — sweep the whole document to zero and report what was found / fixed / remaining. It's optional, not a hard dependency: when it can't be loaded, fall back to the built-in condensed checklist below so the core deliverable is never blocked. Built-in checklist: fragmented short phrases, 頓號 (Chinese enumeration comma) stacking, dash overuse (connective「——」capped at once per thousand characters; the「concept — explanation」bullet separator doesn't count), unearned assertions, missing verbs, aphoristic commentary, templated headings (「深入探討」「全面解析」「揭秘」), second-person coaching voice (a violation in formal and hybrid modes, relaxed to allow first person and self-questioning in learning-notes mode).
+**De-AI pass:** **call `humanizer-zh` first when it's available** — it's the authoritative source for the language judgment call, so run its detect/edit-in-place modes — sweep the whole document to zero and report what was found / fixed / remaining in the delivery message. It's optional, not a hard dependency: when it can't be loaded, fall back to the built-in condensed checklist below so the core deliverable is never blocked. Built-in checklist: fragmented short phrases, 頓號 (Chinese enumeration comma) stacking, dash overuse (connective「——」capped at once per thousand characters; the「concept — explanation」bullet separator doesn't count), unearned assertions, missing verbs, aphoristic commentary, templated headings (「深入探討」「全面解析」「揭秘」), second-person coaching voice (a violation in formal and hybrid modes, relaxed to allow first person and self-questioning in learning-notes mode).
 
 ### Cycle-of-Needs Coverage, and Complete ≠ Finished
 

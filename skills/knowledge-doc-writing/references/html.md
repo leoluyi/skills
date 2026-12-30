@@ -72,16 +72,16 @@ model 回傳 `frames` 時，script 會加上播放、逐格與時間軸，並讓
 
 ```html
 <div class="explorer" data-model="tiny-pool" data-tick="800">
-  <p>使用中 <b data-out="poolCount">2</b>，排隊 <b data-out="queueCount">1</b>　<b data-out="hook">佔滿</b></p>
+  <p>使用中 <b data-out="poolCount">2</b>，排隊 <b data-out="queueCount">1</b>　<b data-out="hook">排隊</b></p>
   <figure><svg viewBox="0 0 400 110">
     <rect data-zone="queue" data-tone="warn" x="10" y="30" width="180" height="70" …/>
     <rect data-zone="pool" data-tone="b" x="210" y="30" width="180" height="70" …/>
     <g data-static>…手繪關鍵時刻的項目，給沒有 JS 與轉檔時看…</g>
-  </svg><figcaption>…連線歸還得比請求來得慢，池子就會佔滿，新請求只能排隊。</figcaption></figure>
+  </svg><figcaption>…連線歸還得比請求來得慢，池子一滿，新請求只能排隊。</figcaption></figure>
 </div>
 <script>window.models={'tiny-pool':()=>({capacity:{pool:2},hook:'',frames:[
   {label:'請求 1、2 取得連線',zones:{queue:[],pool:[1,2]}},
-  {label:'沒有空連線，請求 3 排隊',hook:'佔滿',zones:{queue:[3],pool:[1,2]}},
+  {label:'沒有空連線，請求 3 排隊',hook:'排隊',zones:{queue:[3],pool:[1,2]}},
   {label:'請求 1 歸還，請求 3 遞補',zones:{queue:[],pool:[3,2]}}]})}</script>
 ```
 
@@ -95,10 +95,12 @@ model 回傳 `frames` 時，script 會加上播放、逐格與時間軸，並讓
 設計過程時：
 
 - 每個項目都看得到、有編號，讀者能追著同一個從頭看到尾；數量與容量標在它所在的區域旁。
-- 依「正常 → 條件改變 → 開始累積 → 後果」安排，每格的 `label` 說明這一刻發生什麼、為什麼。
-- 每格只前進一小步，轉折點之前與之後都要看得到。讀者不一定會停在轉折那格，所以由畫面標出關鍵字。數量大到畫不下時等比例縮小，並寫明比例。
+- 依「正常 → 條件改變 → 開始累積 → 後果」安排，每格的 `label` 說明這一刻發生什麼、為什麼；使用中與排隊等數量一直顯示在畫面上。
+- 先寫好關鍵時刻表，每一列對應一格，數字相同；需要更細的過程時在中間加格。
+- 每格只前進一小步，轉折點之前與之後都要看得到。讀者不一定會停在轉折那格，所以由畫面標出關鍵字。有上限時，把總數拆成「使用中」與「等待中」兩個區域分別計數，不只畫總數超過上限；容量剛好用滿、還沒有項目在等的那一刻自成一格，下一格才開始等待，並標出關鍵字。
+- 項目數與容量來自素材，不沿用範例的數字。數量大到畫不下時，項目與容量用同一個比例縮小並寫明，例如上限 200、尖峰 600、一點代表 50，就是 4 格容量與 12 個點；這時畫面上的數字由每格自填實際數量再用 `data-out` 顯示，不用自動算的 `<區域名>Count`。
 - 重點是累積的速度時，在下方加時間折線圖，與動畫共用同一個時間。
-- 靜態圖畫轉折那一刻，旁邊放關鍵時刻表（見 [blocks.md](blocks.md)），不播放也能懂。
+- 靜態圖、`data-out` 的預設數字與圖說都寫轉折那一刻，三者一致，旁邊放關鍵時刻表（見 [blocks.md](blocks.md)），不播放也能懂。
 - 交付前在瀏覽器播完一次，核對每一格的數量與規則一致；沒有瀏覽器就回報未檢查。
 
 ## 可轉回 Markdown 的寫法
