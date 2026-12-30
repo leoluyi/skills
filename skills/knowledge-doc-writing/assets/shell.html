@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{標題}}</title>
+<style>
+:root{
+  /* 固定色票，每份文件都用這組，不重新設計 */
+  --paper:#F7F9FB; --panel:#FFFFFF; --ink:#1F3A5F; --text:#2A2F36; --muted:#5C6670;
+  --accent-a:#41597A; --accent-a-bg:#E8EDF4;   /* 分類/對照 A */
+  --accent-b:#0E7C7B; --accent-b-bg:#E3F2F1;   /* 分類/對照 B */
+  --warn:#B97514; --warn-bg:#FBF3E4;           /* ADR、風險、成本區塊 */
+  --line:#C9D3DE; --radius:6px;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --font-mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font-family:var(--font-body);line-height:1.8;font-size:16px}
+main{max-width:860px;margin:0 auto;padding:48px 24px 80px}
+h1{font-size:1.85rem;color:var(--ink);margin:0 0 4px;font-weight:700}
+h2{font-size:1.2rem;color:var(--ink);margin:2.4em 0 .7em;padding-bottom:.35em;border-bottom:2px solid var(--line)}
+.kicker{font-family:var(--font-mono);font-size:.76rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+
+/* 開頭一句話；用 <blockquote class="thesis">，轉 Markdown 才會是引用 */
+.thesis{background:var(--panel);border-left:4px solid var(--ink);border-radius:0 var(--radius) var(--radius) 0;
+  padding:18px 22px;margin:22px 0;box-shadow:0 1px 3px rgba(31,58,95,.08)}
+.scope{font-family:var(--font-mono);font-size:.78rem;color:var(--muted);margin-top:8px}
+
+/* 條列 */
+ul.kv{list-style:none;padding-left:0;margin:1em 0}
+ul.kv li{margin:.55em 0;padding-left:1.3em;position:relative}
+ul.kv li::before{content:"•";position:absolute;left:0;color:var(--muted);font-weight:700}
+ul.kv b{color:var(--ink)}
+
+/* 表格：殿後於論述，樣式素淨 */
+table{width:100%;border-collapse:collapse;margin:1.1em 0;font-size:.92rem;background:var(--panel)}
+th{background:var(--ink);color:#fff;text-align:left;padding:9px 12px;font-weight:500}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+
+/* SVG 圖說明框 */
+figure{margin:1.6em 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:10px}
+/* SVG 內文字與內文同字體，在 <svg><style> 裡覆用：font:600 14px var(--font-body) */
+
+/* ADR 決策理由區塊 */
+.adr{background:var(--warn-bg);border-left:4px solid var(--warn);border-radius:0 var(--radius) var(--radius) 0;padding:16px 22px;margin:1em 0}
+.adr dt{font-weight:700;color:var(--warn);margin-top:.9em}
+.adr dt:first-child{margin-top:0}
+.adr dd{margin:.2em 0 0}
+
+/* 一段話總結 */
+.summary{background:var(--ink);color:#E8EDF4;border-radius:var(--radius);padding:20px 24px;margin:2em 0}
+.summary p{margin:.4em 0}
+
+/* 行內程式碼：深色區塊必須覆寫成深底淺字，否則淺字疊淺底看不清 */
+code{font-family:var(--font-mono);background:var(--paper);color:var(--text);padding:.1em .35em;border-radius:3px;font-size:.9em}
+.summary code{background:rgba(255,255,255,.15);color:#E8EDF4}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;overflow-x:auto;line-height:1.55}
+pre code{background:none;padding:0}
+
+ul.src{font-size:.9rem;padding-left:1.2em}
+a{color:var(--accent-b)}
+
+/* 動畫尊重 prefers-reduced-motion */
+@media (prefers-reduced-motion:no-preference){
+  .item{transition:transform var(--move,.5s) ease;animation:appear .3s}
+  @keyframes appear{from{opacity:0}}
+  figure svg .flow{stroke-dasharray:6 4;animation:dash 1.6s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-20}}
+}
+
+/* 行動裝置 */
+@media (max-width:640px){
+  body{font-size:15px} main{padding:32px 14px 60px}
+  table{display:block;overflow-x:auto}
+  :not(pre)>code{overflow-wrap:anywhere}
+}
+
+/* 互動元件：控制元件都由檔尾 script 產生 */
+.ui button,.ui input,button.copy{font:inherit;font-size:.85rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:5px 12px}
+.ui button,button.copy{cursor:pointer}
+.ui button:disabled{color:var(--muted);cursor:default}
+.ui button[aria-selected=true],.ui button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ui{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:1em 0 .6em}
+.ui input{width:min(100%,280px)}
+.ui .status{font-size:.85rem;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent-b);outline-offset:2px}
+.code{position:relative}
+button.copy{position:absolute;top:6px;right:6px;font-size:.75rem;padding:2px 8px}
+.code pre{padding-top:38px}
+nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 18px;margin:22px 0;font-size:.92rem}
+nav.toc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+nav.toc a[aria-current]{color:var(--ink);font-weight:700}
+.params input{display:block;width:min(100%,360px);accent-color:var(--accent-b)}
+.item circle{fill:var(--accent-a-bg);stroke:var(--accent-a);stroke-width:2;transition:fill .2s,stroke .2s}
+.item.b circle{fill:var(--accent-b-bg);stroke:var(--accent-b)}
+.item.warn circle{fill:var(--warn-bg);stroke:var(--warn)}
+svg .item text{font:600 10px var(--font-body);fill:var(--text)}
+svg .more{font:600 13px var(--font-body);fill:var(--warn)}
+.slot{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
+.records details{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 14px;margin:.5em 0}
+.walkthrough [data-step]{transition:opacity .2s}
+.walkthrough .dim{opacity:.22}
+.walkthrough ol.steps li.on{background:var(--accent-b-bg);border-radius:var(--radius)}
+.tabs.js>section>:first-child{display:none}
+details{margin:1em 0}
+summary{cursor:pointer;color:var(--ink)}
+figure svg{max-width:100%;height:auto}
+
+@media (min-width:1240px){
+  nav.toc{position:fixed;top:48px;left:calc(50% + 450px);width:170px;margin:0;max-height:calc(100vh - 96px);overflow:auto}
+  nav.toc ul{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){.walkthrough [data-step]{transition:none}}
+@media print{
+  .ui,nav.toc,button.copy{display:none!important}
+  .code pre{padding-top:14px}
+  .tabs>section[hidden]{display:block!important;content-visibility:visible!important}
+  .tabs.js>section>:first-child{display:block}
+  .walkthrough .dim{opacity:1}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>{{標題}}</h1>
+<blockquote class="thesis"><p>{{一句話定義}}</p><p class="scope">{{範圍}} — 更新至 {{YYYY-MM}}</p></blockquote>
+<section id="explanation"><h2>{{Explanation 標題}}</h2></section>
+<section id="reference"><h2>{{Reference 標題}}</h2></section>
+<section id="tutorial"><h2>{{Tutorial 標題}}</h2></section>
+<section id="how-to"><h2>{{How-to 標題}}</h2></section>
+<section id="further-reading"><h2>延伸參考</h2></section>
+<section id="summary"><h2>一段話總結</h2><div class="summary"><p>{{總結}}</p></div></section>
+<section id="trust"><h2>來源與查證</h2>
+<dl>
+<dt>sources</dt><dd><ul class="src"><li id="src-{{id}}"><a href="{{URL}}">{{來源標題}}</a></li></ul></dd>
+<dt>verified</dt><dd><ul class="src"><li>{{agent/version}} @ {{2026-07-31T12:00:00Z}}</li></ul></dd>
+<dt>stale_after</dt><dd>{{2027-01-31T00:00:00Z}}</dd>
+</dl></section>
+</main>
+<script>
+// 固定 script：只強化已存在的靜態內容。停用 JS 時全文仍完整可讀。
+(() => {
+  const zh = document.documentElement.lang.startsWith('zh');
+  const t = (a, b) => (zh ? a : b);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const el = (tag, props = {}, ...kids) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...kids);
+    return node;
+  };
+
+  // 目錄
+  const heads = $$('main > section[id]').map(s => [s, s.querySelector('h2')]).filter(([, h]) => h);
+  if (heads.length > 2) {
+    const links = new Map(heads.map(([s, h]) => [s, el('a', { href: '#' + s.id, textContent: h.textContent })]));
+    const nav = el('nav', { className: 'toc' }, el('ul', {}, ...[...links.values()].map(a => el('li', {}, a))));
+    nav.setAttribute('aria-label', t('目錄', 'Contents'));
+    heads[0][0].before(nav);
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.removeAttribute('aria-current'));
+      links.get(e.target).setAttribute('aria-current', 'true');
+    }), { rootMargin: '-20% 0px -70% 0px' });
+    heads.forEach(([s]) => io.observe(s));
+  }
+
+  // 程式碼複製
+  $$('pre').forEach(pre => {
+    const btn = el('button', { type: 'button', className: 'copy', textContent: t('複製', 'Copy') });
+    const box = el('div', { className: 'code' });
+    pre.before(box);
+    box.append(pre, btn);
+    btn.onclick = async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(pre.textContent); } catch { ok = false; getSelection().selectAllChildren(pre); }
+      btn.textContent = ok ? t('已複製', 'Copied') : t('已選取', 'Selected');
+      setTimeout(() => { btn.textContent = t('複製', 'Copy'); }, 1500);
+    };
+  });
+
+  // 逐步走查：<ol class="steps"> 的第 n 項對應容器內 data-step 含 n 的元素（圖、程式碼行、表格列皆可）
+  $$('.walkthrough').forEach(w => {
+    const items = $$('ol.steps > li', w);
+    const parts = $$('[data-step]', w);
+    if (!items.length || !parts.length) return;
+    let now = 0; // 0 = 全圖
+    let timer;
+    const stop = () => { clearInterval(timer); timer = 0; play.textContent = t('播放', 'Play'); };
+    const play = el('button', { type: 'button' });
+    const scrub = el('input', { type: 'range', min: 0, max: items.length, value: 0 });
+    scrub.setAttribute('aria-label', t('步驟', 'Step'));
+    const prev = el('button', { type: 'button', textContent: t('上一步', 'Previous') });
+    const next = el('button', { type: 'button', textContent: t('下一步', 'Next') });
+    const all = el('button', { type: 'button', textContent: t('全圖', 'Show all') });
+    const status = el('span', { className: 'status' });
+    status.setAttribute('role', 'status');
+    const show = n => {
+      now = n;
+      parts.forEach(p => p.classList.toggle('dim', n > 0 && !p.dataset.step.split(/\s+/).includes(String(n))));
+      items.forEach((li, i) => li.classList.toggle('on', i + 1 === n));
+      prev.disabled = n <= 1;
+      next.disabled = n === items.length;
+      all.disabled = n === 0;
+      scrub.value = n;
+      status.textContent = n ? `${n} / ${items.length}　${items[n - 1].textContent.trim()}` : t(`共 ${items.length} 步`, `${items.length} steps`);
+    };
+    prev.onclick = () => { stop(); show(now - 1); };
+    next.onclick = () => { stop(); show(now + 1); };
+    all.onclick = () => { stop(); show(0); };
+    scrub.oninput = () => { stop(); show(+scrub.value); };
+    play.onclick = () => {
+      if (timer) return stop();
+      show(now === items.length ? 1 : now + 1);
+      play.textContent = t('暫停', 'Pause');
+      timer = setInterval(() => (now < items.length ? show(now + 1) : stop()), 2500);
+    };
+    stop();
+    w.prepend(el('div', { className: 'ui' }, prev, play, next, all, scrub, status));
+    show(0);
+  });
+
+  // 參數與過程：models[data-model](參數) 回傳輸出，同一份結果更新文字、SVG 屬性與移動中的項目
+  // 回傳值含 frames 時可逐格播放：frames[i] = { label, zones: { 區域名: [項目編號或 null] }, …其他輸出 }
+  $$('.explorer[data-model]').forEach(box => {
+    const model = window.models?.[box.dataset.model];
+    if (!model) return;
+    const SVG = 'http://www.w3.org/2000/svg';
+    const svgEl = (tag, attrs) => {
+      const node = document.createElementNS(SVG, tag);
+      Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+      return node;
+    };
+    const tick = +box.dataset.tick || 600;
+    const state = {};
+    const start = {};
+    const items = new Map();
+    let result, at = 0, timer, player;
+
+    // 區域是 <rect data-zone="名稱" data-tone="a|b|warn">，項目依序排成格子
+    const zones = $$('svg rect[data-zone]', box).map(rect => {
+      const [x, y, w, h] = ['x', 'y', 'width', 'height'].map(k => +rect.getAttribute(k));
+      const cell = +rect.dataset.cell || 28;
+      const cols = Math.floor((w - 8) / cell);
+      const more = svgEl('text', { class: 'more', x: x + w - 6, y: y + h - 6, 'text-anchor': 'end' });
+      return {
+        name: rect.dataset.zone, tone: rect.dataset.tone || 'a', cell, more, svg: rect.ownerSVGElement,
+        max: cols * Math.floor((h - 8) / cell),
+        spot: i => [x + 4 + cell * (i % cols + .5), y + 4 + cell * (Math.floor(i / cols) + .5)],
+      };
+    });
+    const layers = new Map([...new Set(zones.map(z => z.svg))].map(svg => {
+      const layer = { slots: svgEl('g', {}), items: svgEl('g', {}) };
+      layer.items.style.setProperty('--move', `${Math.min(tick * .8, 600)}ms`);
+      return [svg, layer];
+    }));
+
+    const drawItems = frame => {
+      const seen = new Set();
+      zones.forEach(z => {
+        const ids = frame.zones[z.name] || [];
+        const { slots, items: layer } = layers.get(z.svg);
+        for (let i = 0; i < Math.min(result.capacity?.[z.name] || 0, z.max); i++) {
+          const [cx, cy] = z.spot(i);
+          slots.append(svgEl('circle', { class: 'slot', cx, cy, r: z.cell * .4 }));
+        }
+        ids.forEach((id, i) => {
+          if (id == null || i >= z.max) return;
+          seen.add(id);
+          let node = items.get(id);
+          if (!node) {
+            node = svgEl('g', {});
+            const label = svgEl('text', { 'text-anchor': 'middle', dy: '.35em' });
+            label.textContent = id;
+            node.append(svgEl('circle', { r: z.cell * .4 }), label);
+            items.set(id, node);
+            layer.append(node);
+          }
+          const [x, y] = z.spot(i);
+          node.setAttribute('class', `item ${z.tone}`);
+          node.style.transform = `translate(${x}px,${y}px)`;
+        });
+        const extra = ids.slice(z.max).filter(id => id != null).length;
+        z.more.textContent = extra ? `+${extra}` : '';
+      });
+      items.forEach((node, id) => { if (!seen.has(id)) { node.remove(); items.delete(id); } });
+    };
+
+    const draw = () => {
+      const frame = result.frames?.[at];
+      const out = { ...state, ...result, ...frame };
+      if (frame) {
+        zones.forEach(z => { out[`${z.name}Count`] = (frame.zones[z.name] || []).filter(id => id != null).length; });
+        layers.forEach(layer => layer.slots.replaceChildren());
+        drawItems(frame);
+        player.scrub.max = result.frames.length - 1;
+        player.scrub.value = at;
+        player.scrub.setAttribute('aria-valuetext', frame.label);
+        player.status.textContent = frame.label;
+        player.prev.disabled = at === 0;
+        player.next.disabled = at === result.frames.length - 1;
+      }
+      $$('[data-out]', box).forEach(n => { n.textContent = out[n.dataset.out]; });
+      // data-bind="width:barA d:curve"：屬性名:輸出名
+      $$('[data-bind]', box).forEach(n => n.dataset.bind.trim().split(/\s+/).forEach(pair => {
+        const [attr, key] = pair.split(':');
+        n.setAttribute(attr, out[key]);
+      }));
+    };
+    const compute = () => {
+      result = model({ ...state });
+      if (result.frames) at = Math.min(at, result.frames.length - 1);
+    };
+
+    const inputs = $$('.params [data-param]', box).map(li => {
+      const { param, min, max, by, value } = li.dataset;
+      const input = el('input', { type: 'range', min, max, step: by || 1, value });
+      input.setAttribute('aria-label', li.textContent.trim());
+      state[param] = start[param] = +value;
+      input.oninput = () => { state[param] = +input.value; compute(); draw(); };
+      li.append(input);
+      return [param, input];
+    });
+    if (inputs.length) {
+      const reset = el('button', { type: 'button', textContent: t('還原預設值', 'Reset') });
+      reset.onclick = () => { inputs.forEach(([key, input]) => { input.value = state[key] = start[key]; }); compute(); draw(); };
+      box.querySelector('.params').after(el('div', { className: 'ui' }, reset));
+    }
+
+    compute();
+    if (result.frames) {
+      const btn = text => el('button', { type: 'button', textContent: text });
+      const play = btn(t('播放', 'Play'));
+      const stop = () => { clearInterval(timer); timer = 0; play.textContent = t('播放', 'Play'); };
+      const go = n => { stop(); at = n; draw(); };
+      player = {
+        prev: btn(t('上一格', 'Back')), next: btn(t('下一格', 'Forward')),
+        scrub: el('input', { type: 'range', min: 0 }), status: el('span', { className: 'status' }),
+      };
+      const restart = btn(t('從頭開始', 'Restart'));
+      player.scrub.setAttribute('aria-label', t('時間', 'Time'));
+      player.scrub.oninput = () => go(+player.scrub.value);
+      player.prev.onclick = () => go(at - 1);
+      player.next.onclick = () => go(at + 1);
+      restart.onclick = () => go(0);
+      play.onclick = () => {
+        if (timer) return stop();
+        at = at === result.frames.length - 1 ? 0 : at + 1;
+        draw();
+        play.textContent = t('暫停', 'Pause');
+        timer = setInterval(() => (at < result.frames.length - 1 ? (at++, draw()) : stop()), tick);
+      };
+      $$('svg [data-static]', box).forEach(n => n.remove());
+      layers.forEach((layer, svg) => svg.append(layer.slots, layer.items));
+      zones.forEach(z => z.svg.append(z.more));
+      const figure = zones[0]?.svg.closest('figure') || box.querySelector('figure');
+      figure.before(el('div', { className: 'ui' }, play, player.prev, player.next, restart, player.scrub), el('p', { className: 'ui' }, player.status));
+    }
+    draw();
+  });
+
+  // 紀錄檢視：每筆一個 <details data-type="…">，可搜尋並依類型篩選
+  $$('.records').forEach(box => {
+    const items = $$('details[data-type]', box);
+    if (items.length < 2) return;
+    const types = [...new Set(items.map(d => d.dataset.type))];
+    const input = el('input', { type: 'search', placeholder: t('搜尋', 'Search') });
+    input.setAttribute('aria-label', t('搜尋紀錄', 'Search records'));
+    const status = el('span', { className: 'status' });
+    status.setAttribute('role', 'status');
+    let type = '';
+    const apply = () => {
+      const q = input.value.trim().toLowerCase();
+      items.forEach(d => { d.hidden = !((!type || d.dataset.type === type) && d.textContent.toLowerCase().includes(q)); });
+      status.textContent = `${items.filter(d => !d.hidden).length} / ${items.length}`;
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.value === type)));
+    };
+    const buttons = ['', ...types].map(value => {
+      const b = el('button', { type: 'button', value, textContent: value || t('全部', 'All') });
+      b.onclick = () => { type = value; apply(); };
+      return b;
+    });
+    const toggle = el('button', { type: 'button', textContent: t('全部展開／收合', 'Expand / collapse all') });
+    toggle.onclick = () => {
+      const shown = items.filter(d => !d.hidden);
+      const open = shown.some(d => !d.open);
+      shown.forEach(d => { d.open = open; });
+    };
+    input.oninput = apply;
+    box.prepend(el('div', { className: 'ui' }, input, ...buttons, toggle, status));
+    apply();
+  });
+
+  // 表格篩選
+  $$('table[data-filter]').forEach(table => {
+    const rows = $$('tbody tr', table);
+    const input = el('input', { type: 'search', placeholder: t('篩選', 'Filter') });
+    input.setAttribute('aria-label', t('篩選表格', 'Filter table'));
+    const status = el('span', { className: 'status' });
+    status.setAttribute('role', 'status');
+    input.oninput = () => {
+      const q = input.value.trim().toLowerCase();
+      rows.forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(q); });
+      status.textContent = q ? `${rows.filter(r => !r.hidden).length} / ${rows.length}` : '';
+    };
+    table.before(el('div', { className: 'ui' }, input, status));
+  });
+
+  // 分頁：每個 <section> 的第一個子元素是標題，兼作 tab 文字
+  $$('.tabs').forEach((box, b) => {
+    const panels = [...box.children].filter(c => c.tagName === 'SECTION' && c.firstElementChild);
+    if (panels.length < 2) return;
+    const bar = el('div', { className: 'ui' });
+    bar.setAttribute('role', 'tablist');
+    const tabs = panels.map((p, i) => {
+      p.id ||= `tab-${b}-${i}`;
+      const tab = el('button', { type: 'button', id: `${p.id}-label`, textContent: p.firstElementChild.textContent });
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', p.id);
+      p.setAttribute('role', 'tabpanel');
+      p.setAttribute('aria-labelledby', tab.id);
+      return tab;
+    });
+    const pick = n => tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === n));
+      tab.tabIndex = i === n ? 0 : -1;
+      // until-found：頁內搜尋與錨點仍找得到收起的分頁
+      i === n ? panels[i].removeAttribute('hidden') : panels[i].setAttribute('hidden', 'until-found');
+    });
+    tabs.forEach((tab, i) => {
+      tab.onclick = () => pick(i);
+      tab.onkeydown = e => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        const n = (i + step + tabs.length) % tabs.length;
+        pick(n);
+        tabs[n].focus();
+      };
+      panels[i].addEventListener('beforematch', () => pick(i));
+    });
+    bar.append(...tabs);
+    box.prepend(bar);
+    box.classList.add('js');
+    pick(0);
+  });
+
+  // 列印時展開摺疊與被篩掉的列
+  addEventListener('beforeprint', () => {
+    $$('details').forEach(d => { d.open = true; });
+    $$('table[data-filter] tr[hidden], .records details[hidden]').forEach(r => { r.hidden = false; });
+  });
+})();
+</script>
+</body>
+</html>

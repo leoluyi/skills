@@ -5,7 +5,7 @@ description: >-
   Trigger on 「整理成知識文件」, "turn these notes into a knowledge document", or requests for a lasting personal or team technical reference.
   Not for 簽呈, 評估報告, RFPs, sentence-only cleanup, plain-language explanation, interactive learning, or mechanical spec-to-reference generation.
 app-description: 把自學或研究成果整理成 Diátaxis 四區塊知識文件：tutorial、how-to、reference、explanation，素材撐不起的區塊列為缺口，不捏造。觸發：把對話紀錄、官方文件或研究主題消化成可長期參考的技術文件，或重整既有技術文件。
-version: 2.2.1
+version: 2.3.0
 license: MIT
 compatibility: Any AI coding assistant that supports agentskills.io SKILL.md format (Claude Code, Cursor, VS Code Copilot, Hermes Agent, OpenHands, etc.) or OpenClaw. No external tools or APIs required; source-verification steps assume web access when available.
 metadata:
@@ -53,9 +53,10 @@ Ask everything up front, before writing a word; when unsure, ask the user:
 - **Topic filter first.** This mode only accepts technical knowledge documents. Administrative documents — 簽呈, meeting minutes, evaluation reports — route to `formal-doc-structure` even in a format that looks "foreign" to it: the verb is "rewrite," but that doesn't change ownership.
 - **Intent = refresh currency / fold in new material → point-patch.** Keep the input's original shape (even if it was already this skill's four-type structure, or a single-block draft) and change only the parts affected by staleness or new material. **The point-patch path never enters the S2 compass and never reorders the whole document.**
 - **Intent = reorganize / restructure → hand to the S2 compass to rebuild the four sections.** Re-route the material through the compass.
-- Before writing, ask whether this is a conservative rewrite or a from-scratch reproduction — don't assume. See [references/rewrite.md](references/rewrite.md) for the document-provenance signals (this skill's own scaffold vs. an outside tutorial / feature list / AI-ghostwritten draft — fluency ≠ having a scaffold), the asymmetric cost of misjudging it, the boundaries of the four scenarios (restructure / refresh currency / fold in new material / quality upgrade), and the rewrite-note format.
+- **Intent = change format only (HTML → Markdown) → convert.** Follow [references/convert.md](references/convert.md): keep the knowledge text, static diagrams, order, and trust values, and let the interaction go, so skip the compass, the rewrite question below, and the rewrite note.
+- For the other intents, before writing, ask whether this is a conservative rewrite or a from-scratch reproduction — don't assume. See [references/rewrite.md](references/rewrite.md) for the document-provenance signals (this skill's own scaffold vs. an outside tutorial / feature list / AI-ghostwritten draft — fluency ≠ having a scaffold), the asymmetric cost of misjudging it, the boundaries of the four scenarios (restructure / refresh currency / fold in new material / quality upgrade), and the rewrite-note format.
 
-**Completion criterion:** positioning and input mode are both determined, with every uncertainty asked up front before writing starts; for Mode D, the document's provenance and intent branch (point-patch vs. compass rebuild) are classified, and conservative-rewrite-vs-reproduce has been asked. Classifying as point-patch but still running the compass reorder, or handling a `learn` handoff by redoing the distillation, is a failure.
+**Completion criterion:** positioning and input mode are both determined, with every uncertainty asked up front before writing starts; for Mode D, the document's provenance and intent branch (point-patch, compass rebuild, or format conversion) are classified, and conservative-rewrite-vs-reproduce has been asked unless it is a format conversion. Classifying as point-patch but still running the compass reorder, or handling a `learn` handoff by redoing the distillation, is a failure.
 
 ## S2. Compass Routing: Assign Every Piece of Material to Exactly One Section, Flag Gaps for Unsupported Types
 
@@ -115,7 +116,8 @@ Rules shared across all types, independent of routing — apply them no matter w
 - **Related-but-not-expanded neighboring topics** go in a closing "Further reading": positioning, a one-sentence comparison, and any currency note (license changes, project status).
 
 **Output format:** deliver one self-contained HTML file by default; that file is the source of record.
-Read [references/html.md](references/html.md) before writing it: fixed template CSS for the page shell, every diagram as inline SVG, and the four types kept visibly separate.
+Read [references/html.md](references/html.md) before writing it: the fixed page shell to copy, every diagram as inline SVG, a Mermaid version beside flow and architecture diagrams, and the interactive components.
+**Match the visual effort to the concept: keep the simple static, and make the complex visible in motion.** Add interaction only when you can name what the reader will understand by operating it that static text and diagrams convey poorly. Where a concept is genuinely complex or a process unfolds over time (queues, pools, rollouts, retries), invest in the visualization: show the individual items, where each one is, and the counts changing step by step, until a reader can point at the screen and explain why it happened. Layer it over static content that is complete without it. This keeps the page printable and convertible to Markdown.
 Deliver Markdown instead when the user asks for it, or when the document's destination needs it:
 
 - **Reviewed or maintained as text**: a Git repo with PR review, or a document people will keep editing by hand.
@@ -124,12 +126,13 @@ Deliver Markdown instead when the user asks for it, or when the document's desti
 - **Kept current over time**: the user says the document will keep being updated, or it belongs to a set of linked knowledge pages. Markdown is the source of record; generate an HTML view from it when the user wants one for readers, and regenerate that view instead of editing it.
 
 A Mode D point-patch keeps the input's format.
+Once a converted Markdown copy is edited, it becomes the source of record; regenerate the HTML from it.
 Produce one format, not both. If the user wants both, Markdown is the source of record and the HTML is derived from it.
 State the chosen format in one line on delivery; when a Markdown condition decided it, name the condition.
 
 **Check the rendered HTML before delivery:** use the `visual-output-qa` skill when it is available. Otherwise open the file in a browser at desktop and mobile widths and fix clipped content, unreadable contrast, and broken links. If no browser is available, say the render was not checked.
 
-**Completion criterion:** the whole document reads plainly on one pass, with established terms kept in English; every list in every section has a lead-in and a wrap-up sentence, with meaningful ordering stated explicitly; there's a one-sentence blockquote opener and a one-paragraph closer; architecture and decisions are diagrammed and readable on their own; the output is HTML unless a listed Markdown condition or a point-patch input format applies, and the chosen format is stated; in HTML the four types stay separated, diagrams are inline SVG, and the render has been checked or reported as unchecked.
+**Completion criterion:** the whole document reads plainly on one pass, with established terms kept in English; every list in every section has a lead-in and a wrap-up sentence, with meaningful ordering stated explicitly; there's a one-sentence blockquote opener and a one-paragraph closer; architecture and decisions are diagrammed and readable on their own; the output is HTML unless a listed Markdown condition or a point-patch input format applies, and the chosen format is stated; in HTML the four types stay separated, diagrams are inline SVG, flow and architecture diagrams carry a matching Mermaid version, each interaction has a nameable gain in understanding, a complex process shows its items and counts changing over time, all knowledge is present without JavaScript, and the render has been checked or reported as unchecked.
 
 ## S6. Final Check: Functional Quality Before Depth
 
@@ -162,8 +165,8 @@ Accuracy / completeness / consistency / usefulness / precision. Item by item:
 
 Flow, beauty, anticipating the user. Beauty must never patch over a functional defect. Organize by mode to fit the need, and hold the section boundaries to preserve flow.
 
-### Rewrite Notes (Mode D Only)
+### Rewrite Notes (Mode D, Except Format Conversion)
 
 Deliver a rewrite note (format in [references/rewrite.md](references/rewrite.md)): structural changes, currency-fact corrections (old value → new value + source), and the trade-offs behind folding in / keeping / overwriting content. Declaring the rewrite done without this note counts as not having checked.
 
-**Completion criterion:** every functional check passes *before* any deep-quality polish (sources traceable, as-of dates marked, trust metadata recorded with no invented verification, version-sensitive claims scoped, no fabricated sources, no unearned assertions); the de-AI violation list has been produced, fixed to zero, and reported, with example sentences held to the same check; all four cycle-of-needs types are either covered or explicitly listed as gaps; no empty-shell sections; Mode D has delivered its rewrite note. Polishing flow before functional quality passes, or leaving a gap neither filled nor marked, is a failure.
+**Completion criterion:** every functional check passes *before* any deep-quality polish (sources traceable, as-of dates marked, trust metadata recorded with no invented verification, version-sensitive claims scoped, no fabricated sources, no unearned assertions); the de-AI violation list has been produced, fixed to zero, and reported, with example sentences held to the same check; all four cycle-of-needs types are either covered or explicitly listed as gaps; no empty-shell sections; Mode D has delivered its rewrite note unless it only converted the format. Polishing flow before functional quality passes, or leaving a gap neither filled nor marked, is a failure.
