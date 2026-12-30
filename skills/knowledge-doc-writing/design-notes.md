@@ -143,6 +143,30 @@ HTML 變成預設路徑後，`visual-output-qa` 若仍是必要條件就違反�
 新文件與整份重構的文件記錄 `sources`、`verified`、`stale_after`；欄位借自 OKF v0.2，但不採用整套規格。
 依據與未採用的方向見 [research/output-format-html-vs-markdown.md](research/output-format-html-vs-markdown.md)。
 
+## v2.2.1 → v2.3.0：互動元件與轉回 Markdown（2026-12-30）
+
+使用者希望善用 HTML 的互動與視覺化，同時保留轉回 Markdown 的能力。
+互動因此限定為靜態內容上的 enhancement，正本仍是 HTML。
+
+以 pandoc 3.14 實測未加 filter 的轉換，下列結構會失真，規則與 `scripts/html2md.lua` 針對它們而設：
+
+- inline SVG 變成 base64 圖片，藏在 `<script>` 的 Mermaid 整段消失。
+- 寫死的按鈕與輸入框文字混入正文。
+- cell 內有清單的表格變成 `[TABLE]`。
+- `<section id>` 消失，頁內連結失效。
+
+固定 CSS 從 `references/html.md` 移到 `assets/shell.html`，與固定 script 放在一起。
+使用者要求不硬加互動，因此預設靜態，要先說得出互動增加的理解才加。
+互動元件歸納成三種資料形狀：依步驟同步的多個 view、由參數推導的結果（可含隨時間變化的 frames）、可篩選的紀錄。
+複雜流程要做細：使用者以連線池為例，要求看得到多少項目在排隊、多少在池子裡的過程，所以 `frames` 以單一項目為單位移動。
+使用者接受 Markdown 不展示互動，只留核心文字與靜態圖表，所以 slider 可以使用，條件是結論寫在正文。
+流程與架構圖留 Mermaid 以便用文字編輯；其他圖存成 `.svg`，因為表格取代不了圖。
+上傳、校正、匯出屬於工具，不納入。
+`scripts/check_html.py` 只提出建議：它雙向比對 Mermaid 與 SVG 的文字。SVG 多出的文字可能只是註解，但漏掉的節點會在轉檔時消失，所以仍然列出，由 agent 判斷。
+`evals/test_scripts.py` 測試兩支 script。
+
+Eval 6 原本要求依 frontend-design 設計 token system，與固定模板矛盾，改為驗證固定外殼。
+
 ## 已知限制 / 後續可做
 
 - 分層結構（Application/Middleware/Infrastructure/Hardware）與 ADR 情境模組尚未各自跑過從零重產的完整測試迴圈，目前只在早期（patch 方法論修正之前）的 BFF 測試中驗證過 ADR 部分。下次遇到適合分層結構的主題（如 AI 平台或容器平台）時，應補一輪從零重產測試。

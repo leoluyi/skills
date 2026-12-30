@@ -78,6 +78,8 @@ Before delivery, two quality gates run in order — functional quality (every cl
 
 The default deliverable is one self-contained HTML file. It switches to Markdown when the document goes through PR review in Git, will keep being edited by hand, will be kept current or belongs to a knowledge base, lives in Obsidian, a static site, or a wiki that takes Markdown, or is read mainly by agents. You can also name the format yourself. Updating an existing document keeps its format.
 
+The HTML is static by default and adds interaction only where it helps a reader understand something static content conveys poorly: synchronized step-throughs, parameter sliders, item-by-item playback of processes such as queues and pools, searchable records, filterable reference tables, and per-environment tabs in how-to sections. All knowledge is present without JavaScript, so you can ask for the page to be converted to Markdown later. The Markdown keeps the text and static diagrams, not the interaction. The conversion uses pandoc when it is installed.
+
 New documents carry three trust fields: `sources` (what it relies on), `verified` (who checked it and when), and `stale_after` (when to recheck). If nothing was checked, `verified` stays empty.
 
 ## Related skills

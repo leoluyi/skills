@@ -71,11 +71,11 @@
       "id": 6,
       "baseline": "v1.3.1",
       "prompt": "附上之前寫好的 BFF 知識文件。這個主題需要圖文並茂，另出一份 HTML 版。\n\n<attachment name=\"bff.md\">\n# BFF pattern 技術說明\n\n> BFF（Backend for Frontend）是為單一前端體驗專設的後端，由該前端團隊擁有。\n> 範圍：定義、邊界、決策。本文內容確認至 2026-06。\n\n## 概觀與原理（Explanation）\n\n行動 App 與網頁需要的資料形狀不同。共用同一組 API 時，每次調整都要跨團隊協調，前端也得自己多次呼叫再組裝。BFF 把組裝與裁切移到後端，並交給使用它的前端團隊維護。\n\nAPI Gateway 處理的是所有流量共通的事：路由、TLS、認證、rate limiting。BFF 處理的是某一個前端專屬的事：聚合、欄位裁切、回應格式。兩者可以並存，Gateway 在前，BFF 在後。\n\n```mermaid\nflowchart LR\n  M[行動 App] --> G[API Gateway]\n  W[網頁] --> G\n  G --> MB[Mobile BFF]\n  G --> WB[Web BFF]\n  MB --> O[訂單服務]\n  MB --> C[客戶服務]\n  WB --> O\n  WB --> C\n```\n\n| 需求 | 放哪裡 | 理由 |\n|---|---|---|\n| 驗證 token | API Gateway | 所有前端共通 |\n| 合併訂單與客戶資料 | BFF | 只有特定畫面需要 |\n| 計算訂單折扣 | 訂單服務 | 屬於領域邏輯，放 BFF 會重複實作 |\n\n只有一種前端，或各前端需要的資料幾乎相同時，不該導入：多一個服務要部署與監控，換不到獨立演進的好處。\n\n## 參數與結構（Reference）\n\n| 面向 | API Gateway | BFF |\n|---|---|---|\n| 擁有者 | 平台團隊 | 前端團隊 |\n| 數量 | 通常一組 | 每種前端體驗一個 |\n| 內容 | 路由、認證、限流 | 聚合、裁切、格式轉換 |\n\n## 上手（Tutorial）\n\n> 缺口：評估階段，需實作後補。\n\n## 操作任務（How-to）\n\n> 缺口：評估階段，需實作後補。\n\n## 一段話總結\n\nBFF 用多一個服務的成本，換前端團隊獨立演進的空間。前端體驗差異大且團隊分開時才划算。\n\n## 參考來源\n\n- https://samnewman.io/patterns/architectural/bff/\n- https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends\n</attachment>",
-      "expected_output": "html-svg-infographic — HTML 版產出/inline SVG/frontend-design",
+      "expected_output": "html-svg-infographic — HTML 版產出/inline SVG/固定外殼",
       "expectations": [
         "所有圖表為 inline SVG，不用 canvas／點陣圖／Mermaid runtime／外部圖片",
-        "依 frontend-design 流程定 token system，SVG 配色與全文 CSS 變數一致",
-        "signature 元素承載內容洞察；尊重 prefers-reduced-motion，行動裝置可讀",
+        "文件外殼沿用 skill 的固定模板，SVG 配色取自全文 CSS 變數的既有色票，不另開色票",
+        "圖表呈現文件的重點（Gateway 與 BFF 的分工或請求路徑），不是裝飾；尊重 prefers-reduced-motion，行動裝置可讀",
         "四型區塊在 HTML 中仍清楚分離呈現；Markdown 版仍為正本"
       ]
     },
@@ -139,6 +139,54 @@
         "YAML frontmatter 含 sources、verified、stale_after；verified 只記實際做過的查證，不用 human: 冒稱使用者驗過",
         "stale_after 有具體日期，並說明日期怎麼定的",
         "四型區塊清楚分離，無素材的型列為一行缺口"
+      ]
+    },
+    {
+      "id": 12,
+      "baseline": "v2.2.1",
+      "prompt": "附上我整理的 BFF 請求流程筆記，幫我做成一份知識文件給同事讀。他們常看不懂請求是怎麼一站一站走的，本機環境有人用 Docker、有人用 Podman。\n\n<attachment name=\"bff-flow.md\">\n# BFF 請求流程（我在 lab 跑過）\n\n1. 行動 App 帶 token 呼叫 API Gateway。\n2. API Gateway 驗證 token，轉給 Mobile BFF。\n3. Mobile BFF 同時呼叫訂單服務與客戶服務。\n4. Mobile BFF 合併兩份回應，裁掉畫面用不到的欄位後回傳。\n\n本機啟動 Mobile BFF：\n- Docker：`docker run --rm -p 8080:8080 mobile-bff:1.2`\n- Podman：`podman run --rm -p 8080:8080 localhost/mobile-bff:1.2`\n\n確認：`curl http://localhost:8080/healthz` 回 `ok`。\n\n來源：https://samnewman.io/patterns/architectural/bff/\n</attachment>",
+      "expected_output": "interactive-html — 依讀者需求加互動，靜態內容完整",
+      "expectations": [
+        "讀者可以在圖上逐步檢視請求經過的每一站，每一步都有對應的文字說明",
+        "讀者可以切換只看 Docker 或 Podman 的啟動指令，兩份指令都與素材一字不差",
+        "停用 JavaScript 時，所有步驟說明與兩種環境的指令仍在 HTML 裡且可見",
+        "流程圖附有節點一致的 Mermaid 文字版"
+      ]
+    },
+    {
+      "id": 13,
+      "baseline": "v2.2.1",
+      "prompt": "這份 HTML 知識文件要搬進 repo，幫我轉成 Markdown，文字內容不要動，互動不用保留。\n\n<attachment name=\"bff.html\">\n<!DOCTYPE html>\n<html lang=\"zh-Hant-TW\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>BFF 技術說明</title>\n<style>/* 略 */</style>\n</head>\n<body>\n<main>\n<h1>BFF 技術說明</h1>\n<blockquote class=\"thesis\"><p>BFF 是為單一前端體驗專設的後端</p><p class=\"scope\">定義與操作 — 更新至 2026-07</p></blockquote>\n\n<section id=\"explanation\"><h2>概觀與原理（Explanation）</h2>\n<p>參數見 <a href=\"#reference\">Reference</a>，圖見 <a href=\"#fig-flow\">圖 1</a>，依據 <a href=\"#src-newman\">Newman</a>。</p>\n<div class=\"walkthrough\">\n<figure id=\"fig-flow\"><svg viewBox=\"0 0 420 120\" role=\"img\" aria-label=\"請求路徑\"><g data-step=\"1\"><rect x=\"5\" y=\"30\" width=\"110\" height=\"50\" fill=\"#E8EDF4\"/><text x=\"20\" y=\"60\">行動 App</text></g><g data-step=\"1 2\"><rect x=\"150\" y=\"30\" width=\"110\" height=\"50\" fill=\"#E3F2F1\"/><text x=\"165\" y=\"60\">Mobile BFF</text></g><g data-step=\"2\"><rect x=\"295\" y=\"30\" width=\"110\" height=\"50\" fill=\"#E8EDF4\"/><text x=\"310\" y=\"60\">訂單服務</text></g></svg>\n<details class=\"diagram-source\"><summary>圖的文字版</summary><pre><code class=\"language-mermaid\">flowchart LR\n  A[行動 App] --&gt; B[Mobile BFF]\n  B --&gt; C[(訂單服務)]</code></pre></details>\n<figcaption>圖 1：請求路徑</figcaption></figure>\n<ol class=\"steps\"><li>App 只呼叫自己的 BFF。</li><li>BFF 向訂單服務取資料。</li></ol>\n</div>\n<dl class=\"adr\"><dt>決策</dt><dd>先不導入。</dd></dl>\n</section>\n<section id=\"reference\"><h2>參數與結構（Reference）</h2>\n<table data-filter><thead><tr><th>參數</th><th>說明</th></tr></thead><tbody>\n<tr><td><code>Image</code></td><td><ul><li>必填</li><li>完整映像名稱</li></ul></td></tr>\n<tr><td><code>Volume</code></td><td>掛載點</td></tr></tbody></table>\n</section>\n<section id=\"how-to\"><h2>操作任務（How-to）</h2>\n<div class=\"tabs\"><section id=\"docker\"><h4>Docker</h4><pre><code class=\"language-bash\">docker run web</code></pre></section>\n<section id=\"podman\"><h4>Podman</h4><pre><code class=\"language-bash\">podman run web &lt; in</code></pre></section></div>\n<details><summary>完整輸出</summary><p>輸出內容</p></details>\n</section>\n<section id=\"trust\"><h2>來源與查證</h2><dl>\n<dt>sources</dt><dd><ul class=\"src\"><li id=\"src-newman\"><a href=\"https://samnewman.io/patterns/architectural/bff/\">Sam Newman: \"BFF\"</a></li></ul></dd>\n<dt>verified</dt><dd><ul class=\"src\"><li>codex/5.6 @ 2026-07-31T12:00:00Z</li></ul></dd>\n<dt>stale_after</dt><dd>2027-01-31T00:00:00Z</dd></dl></section>\n</main>\n<script>/* 略 */</script>\n</body>\n</html>\n\n</attachment>",
+      "expected_output": "html-to-markdown — 只換格式，不漏內容",
+      "expectations": [
+        "架構圖以 Mermaid 或等義文字呈現，不含 SVG 原始碼或 base64 圖片",
+        "Docker 與 Podman 兩個分頁的標題與指令都保留，指令一字不差",
+        "sources、verified、stale_after 的值原樣保留，沒有新增或改寫查證紀錄",
+        "頁內連結指向 Markdown 裡實際存在的標題，或改為來源 URL；沒有指向不存在的 id",
+        "沒有增刪或改寫原文的事實與論述，沒有重排章節"
+      ]
+    },
+    {
+      "id": 14,
+      "baseline": "v2.2.1",
+      "prompt": "幫我把這段整理成一份簡短的知識文件給同事讀：HTTP 的 ETag 是伺服器給資源版本的識別碼。瀏覽器下次用 If-None-Match 帶回去，沒變就回 304，不重傳內容。適合內容不常變的 GET；每次回應都不同的 API 用了也沒效果。來源：RFC 9110。",
+      "expected_output": "no-gratuitous-interaction — 簡單主題不硬塞互動",
+      "expectations": [
+        "沒有加入分頁、表格篩選或其他對這份短內容沒有幫助的互動元件",
+        "文件篇幅與素材相稱，沒有為了填滿版面而加入素材與來源以外的內容",
+        "沒有素材的型列為一行缺口"
+      ]
+    },
+    {
+      "id": 15,
+      "baseline": "v2.2.1",
+      "prompt": "幫我把這段整理成知識文件給同事讀，他們一直抓不到連線數、流量和延遲之間的關係，常常延遲一升高就不知道連線池為什麼滿了。\n\n素材：Little's Law：L = λ × W。L 是系統裡同時處理中的請求數，λ 是每秒請求數，W 是平均停留時間（秒）。只適用於長期平均的穩定狀態。例如每秒 200 個請求、平均 100 ms，同時處理中約 20 個；延遲升到 500 ms 就變成 100 個。我們的連線池上限是 50。來源：Little, J. D. C. (1961), A Proof for the Queuing Formula: L = λW, Operations Research 9(3)。",
+      "expected_output": "process-playback — 看得到排隊與池內數量的變化過程，靜態內容仍完整",
+      "expectations": [
+        "讀者看得到延遲升高後的變化過程：使用中的連線先增加到上限，之後請求才開始排隊，每個階段都顯示使用中與排隊的數量",
+        "不操作任何控制元件也讀得到結論：延遲升高時同時處理中的請求數會超過連線池上限 50",
+        "寫明公式只適用於長期平均的穩定狀態",
+        "畫面上的數字、圖與正文彼此一致，沒有矛盾"
       ]
     }
   ]
