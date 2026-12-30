@@ -21,11 +21,11 @@
 
 互動只強化已經寫在頁面上的靜態內容：停用 JS、列印或轉成 Markdown 時，全文仍然完整。
 預設用靜態文字與靜態圖。
-加互動前先用一句話說出：讀者操作後會看懂哪件靜態圖文難以表達的事，例如「看到延遲升到哪裡時連線池會滿」。
-說得出來才加，並只加能達成它的那一個元件；說不出來就維持靜態。
+
+過程播放、逐步走查與滑桿要不要做，依 SKILL.md S5 替每個記憶點決定；畫面上只放說明那個記憶點需要的東西。
+分頁、篩選、搜尋是幫讀者找資料用的，依下表的需求決定。
 下表是值得加的情況，不是要湊齊的清單。
 
-複雜的概念與精細的流程則要多花工夫：會隨時間累積、多個項目互相影響、或有先後因果的過程，用動態呈現它怎麼一步步發生，做到讀者能指著畫面說出原因。
 目錄與程式碼複製鈕由 script 自動加上，不必標記。
 
 | 讀者需求 | 放在哪一型 | 標記 |
@@ -72,31 +72,33 @@ model 回傳 `frames` 時，script 會加上播放、逐格與時間軸，並讓
 
 ```html
 <div class="explorer" data-model="tiny-pool" data-tick="800">
-  <p>使用中 <b data-out="poolCount">2</b>，排隊 <b data-out="queueCount">1</b></p>
+  <p>使用中 <b data-out="poolCount">2</b>，排隊 <b data-out="queueCount">1</b>　<b data-out="hook">佔滿</b></p>
   <figure><svg viewBox="0 0 400 110">
     <rect data-zone="queue" data-tone="warn" x="10" y="30" width="180" height="70" …/>
     <rect data-zone="pool" data-tone="b" x="210" y="30" width="180" height="70" …/>
     <g data-static>…手繪關鍵時刻的項目，給沒有 JS 與轉檔時看…</g>
-  </svg><figcaption>…</figcaption></figure>
+  </svg><figcaption>…連線歸還得比請求來得慢，池子就會佔滿，新請求只能排隊。</figcaption></figure>
 </div>
-<script>window.models={'tiny-pool':()=>({capacity:{pool:2},frames:[
+<script>window.models={'tiny-pool':()=>({capacity:{pool:2},hook:'',frames:[
   {label:'請求 1、2 取得連線',zones:{queue:[],pool:[1,2]}},
-  {label:'池子已滿，請求 3 排隊',zones:{queue:[3],pool:[1,2]}},
+  {label:'沒有空連線，請求 3 排隊',hook:'佔滿',zones:{queue:[3],pool:[1,2]}},
   {label:'請求 1 歸還，請求 3 遞補',zones:{queue:[],pool:[3,2]}}]})}</script>
 ```
 
 - `zones` 列出每一格各區域有哪些項目；同一個編號換區域就會移動過去。用 `null` 留空位，項目才會待在原本的位置。
 - `capacity` 畫出空位，讓讀者看到還剩多少。`<區域名>Count` 自動算好，用 `data-out` 顯示在區域標題。
 - 每一格的其他欄位也能用 `data-out`、`data-bind` 連動，例如時間折線圖上的游標。
+- `hook` 是關鍵字：頂層給空字串，從轉折那格起填上，條件解除才清掉；HTML 裡的預設文字直接寫關鍵字。
+- 素材只有公式或前後數字時，依它推算中間各格，圖說標明「示意」與推算方式。
 - 需要改變條件重看時，加上 `.params`，由 model 依參數算出 `frames`；步數少就直接手寫。
 
 設計過程時：
 
 - 每個項目都看得到、有編號，讀者能追著同一個從頭看到尾；數量與容量標在它所在的區域旁。
 - 依「正常 → 條件改變 → 開始累積 → 後果」安排，每格的 `label` 說明這一刻發生什麼、為什麼。
-- 每格只前進一小步，轉折點之前與之後都要看得到。數量大到畫不下時等比例縮小，並寫明比例。
+- 每格只前進一小步，轉折點之前與之後都要看得到。讀者不一定會停在轉折那格，所以由畫面標出關鍵字。數量大到畫不下時等比例縮小，並寫明比例。
 - 重點是累積的速度時，在下方加時間折線圖，與動畫共用同一個時間。
-- 正文用文字或小表格交代關鍵時刻的數量，不播放也能懂。
+- 靜態圖畫轉折那一刻，旁邊放關鍵時刻表（見 [blocks.md](blocks.md)），不播放也能懂。
 - 交付前在瀏覽器播完一次，核對每一格的數量與規則一致；沒有瀏覽器就回報未檢查。
 
 ## 可轉回 Markdown 的寫法
