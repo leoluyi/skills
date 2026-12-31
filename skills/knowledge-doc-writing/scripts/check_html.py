@@ -6,14 +6,21 @@
 import re
 import sys
 from html.parser import HTMLParser
+from pathlib import Path
 
 VOID = set("area base br col embed hr img input link meta source track wbr".split())
 CONTROLS = {"button", "input", "select", "textarea"}
+SHELL = Path(__file__).resolve().parent.parent / "assets/shell.html"
 KEYWORDS = {"TD", "TB", "BT", "LR", "RL"}
 
 
 def squash(text):
     return re.sub(r"\s+", "", text)
+
+
+def shell_script_intact(html):
+    script = re.search(r"<script>(.*?)</script>", SHELL.read_text(encoding="utf-8"), re.S)[1]
+    return squash(script) in squash(html)
 
 
 def mermaid_labels(source):
@@ -79,6 +86,8 @@ def check(html):
     doc = Doc()
     doc.feed(html)
     notes = doc.notes
+    if "</html>" in html.lower() and not shell_script_intact(html):
+        notes.append("固定 script 與 assets/shell.html 不同，互動可能失效：從 shell.html 原樣複製（舊版外殼產生的文件可略過）")
     for figure in doc.figures:
         if figure["svg"] is None:
             continue

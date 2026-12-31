@@ -163,6 +163,7 @@ HTML 變成預設路徑後，`visual-output-qa` 若仍是必要條件就違反�
 流程與架構圖留 Mermaid 以便用文字編輯；其他圖存成 `.svg`，因為表格取代不了圖。
 上傳、校正、匯出屬於工具，不納入。
 `scripts/check_html.py` 只提出建議：它雙向比對 Mermaid 與 SVG 的文字。SVG 多出的文字可能只是註解，但漏掉的節點會在轉檔時消失，所以仍然列出，由 agent 判斷。
+它也比對固定 script 是否與 `shell.html` 相同：gate 只收文字輸出，模型無法複製檔案，抽查的 18 份 HTML 都是重打的 script，其中 2 份無法播放，只看文字的評分抓不到。能存取檔案的兩次實測，最終檔案都與外殼一致。
 `evals/test_scripts.py` 測試兩支 script。
 
 Eval 6 原本要求依 frontend-design 設計 token system，與固定模板矛盾，改為驗證固定外殼。

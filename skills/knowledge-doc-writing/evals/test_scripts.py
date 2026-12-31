@@ -112,6 +112,12 @@ class Check(unittest.TestCase):
         for text in ("<button>", "#gone", "SVG 沒有：新節點"):
             self.assertIn(text, notes)
 
+    def test_shell_script(self):
+        html = sample()
+        for broken in (html.replace("classList.toggle", "classList.add", 1), re.sub(r"<script>.*?</script>", "", html, flags=re.S)):
+            self.assertNotEqual(broken, html)
+            self.assertIn("固定 script", "\n".join(check(broken)))
+
     def test_svg_only_node(self):
         def notes(extra):
             return check(f'<figure><svg><text>1</text><text>API <tspan>Gateway</tspan></text><text>驗證</text>{extra}</svg>'
