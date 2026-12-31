@@ -14,6 +14,8 @@ from check_html import check  # noqa: E402
 BODY = """
 <section id="explanation"><h2>概觀與原理（Explanation）</h2>
 <p>參數見 <a href="#reference">Reference</a>，圖見 <a href="#fig-flow">圖 1</a>，依據 <a href="#src-newman">Newman</a>。</p>
+<ul class="kv"><li><b>佔滿</b> — 歸還比請求慢，連線就會用完。線索：佔滿看「幾條」，逾時看「多久」。</li></ul>
+<table><thead><tr><th>時刻</th><th>使用中</th><th>排隊</th></tr></thead><tbody><tr><td>轉折：<b>佔滿</b></td><td>50</td><td>1</td></tr></tbody></table>
 <div class="walkthrough">
 <figure id="fig-flow"><svg viewBox="0 0 420 120" role="img" aria-label="請求路徑"><g data-step="1"><rect x="5" y="30" width="110" height="50" fill="#E8EDF4"/><text x="20" y="60">行動 App</text></g><g data-step="1 2"><rect x="150" y="30" width="110" height="50" fill="#E3F2F1"/><text x="165" y="60">Mobile BFF</text></g><g data-step="2"><rect x="295" y="30" width="110" height="50" fill="#E8EDF4"/><text x="310" y="60">訂單服務</text></g></svg>
 <details class="diagram-source"><summary>圖的文字版</summary><pre><code class="language-mermaid">flowchart LR
@@ -72,7 +74,7 @@ class Convert(unittest.TestCase):
         for text in (
             "``` mermaid", "[(訂單服務)]",
             "1.  App 只呼叫自己的 BFF。", "**決策**", "先不導入。",
-            "必填；完整映像名稱", "docker run web", "podman run web < in", "完整輸出", "輸出內容",
+            "**佔滿** — 歸還比請求慢，連線就會用完。線索：", "| 轉折：**佔滿** | 50", "必填；完整映像名稱", "docker run web", "podman run web < in", "完整輸出", "輸出內容",
             "#### Podman", "每秒請求數：**200**", "| 1000 | 100", "錯誤：逾時", "上游沒回應", "查詢：訂單", "*圖 1：請求路徑*",
             "[Reference](#參數與結構reference)", "[圖 1](#概觀與原理explanation)", "[Newman](https://samnewman.io/patterns/architectural/bff/)",
             "id: newman", 'title: "Sam Newman: \\"BFF\\""', '{ by: "codex/5.6", at: 2026-07-31T12:00:00Z }',

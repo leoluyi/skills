@@ -10,7 +10,7 @@
   --paper:#F7F9FB; --panel:#FFFFFF; --ink:#1F3A5F; --text:#2A2F36; --muted:#5C6670;
   --accent-a:#41597A; --accent-a-bg:#E8EDF4;   /* 分類/對照 A */
   --accent-b:#0E7C7B; --accent-b-bg:#E3F2F1;   /* 分類/對照 B */
-  --warn:#B97514; --warn-bg:#FBF3E4;           /* ADR、風險、成本區塊 */
+  --warn:#B97514; --warn-bg:#FBF3E4;           /* 風險、成本區塊 */
   --line:#C9D3DE; --radius:6px;
   --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   --font-mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,monospace;
@@ -44,11 +44,6 @@ figure{margin:1.6em 0;background:var(--panel);border:1px solid var(--line);borde
 figcaption{font-size:.85rem;color:var(--muted);margin-top:10px}
 /* SVG 內文字與內文同字體，在 <svg><style> 裡覆用：font:600 14px var(--font-body) */
 
-/* ADR 決策理由區塊 */
-.adr{background:var(--warn-bg);border-left:4px solid var(--warn);border-radius:0 var(--radius) var(--radius) 0;padding:16px 22px;margin:1em 0}
-.adr dt{font-weight:700;color:var(--warn);margin-top:.9em}
-.adr dt:first-child{margin-top:0}
-.adr dd{margin:.2em 0 0}
 
 /* 一段話總結 */
 .summary{background:var(--ink);color:#E8EDF4;border-radius:var(--radius);padding:20px 24px;margin:2em 0}
@@ -67,8 +62,6 @@ a{color:var(--accent-b)}
 @media (prefers-reduced-motion:no-preference){
   .item{transition:transform var(--move,.5s) ease;animation:appear .3s}
   @keyframes appear{from{opacity:0}}
-  figure svg .flow{stroke-dasharray:6 4;animation:dash 1.6s linear infinite}
-  @keyframes dash{to{stroke-dashoffset:-20}}
 }
 
 /* 行動裝置 */
@@ -99,6 +92,7 @@ nav.toc a[aria-current]{color:var(--ink);font-weight:700}
 .item.warn circle{fill:var(--warn-bg);stroke:var(--warn)}
 svg .item text{font:600 10px var(--font-body);fill:var(--text)}
 svg .more{font:600 13px var(--font-body);fill:var(--warn)}
+rect[data-zone]:not([fill]){fill:var(--panel);stroke:var(--line)}
 .slot{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
 .records details{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 14px;margin:.5em 0}
 .walkthrough [data-step]{transition:opacity .2s}

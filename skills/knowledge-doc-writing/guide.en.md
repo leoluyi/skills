@@ -78,7 +78,11 @@ Before delivery, two quality gates run in order — functional quality (every cl
 
 The default deliverable is one self-contained HTML file. It switches to Markdown when the document goes through PR review in Git, will keep being edited by hand, will be kept current or belongs to a knowledge base, lives in Obsidian, a static site, or a wiki that takes Markdown, or is read mainly by agents. You can also name the format yourself. Updating an existing document keeps its format.
 
-The HTML is static by default and adds interaction only where it helps a reader understand something static content conveys poorly: synchronized step-throughs, parameter sliders, item-by-item playback of processes such as queues and pools, searchable records, filterable reference tables, and per-environment tabs in how-to sections. All knowledge is present without JavaScript, so you can ask for the page to be converted to Markdown later. The Markdown keeps the text and static diagrams, not the interaction. The conversion uses pandoc when it is installed.
+The explanation opens with **memory hooks**: the few keywords a reader should still recall after closing the document, each with one causal sentence and one recall cue. The body, captions, and closing summary reuse the same keywords. You can also ask for self-test questions, which always come with answers; formal documents leave them out.
+
+The hooks also decide how things are drawn. When the thing to remember is how a quantity or state changes, such as how fast something builds up, it gets an animation that shows the keyword at the turning point. A process readers need to follow station by station gets a step-through. When it is structure, it gets a static figure. Quantities that change over time also get a small key-moments table, so the Markdown version shows the process without animation.
+
+The HTML is static by default. The interaction available is synchronized step-throughs, parameter sliders, item-by-item playback of processes such as queues and pools, searchable records, filterable reference tables, and per-environment tabs in how-to sections. All knowledge is present without JavaScript, so you can ask for the page to be converted to Markdown later. The Markdown keeps the text and static diagrams, not the interaction. The conversion uses pandoc when it is installed.
 
 New documents carry three trust fields: `sources` (what it relies on), `verified` (who checked it and when), and `stale_after` (when to recheck). If nothing was checked, `verified` stays empty.
 

@@ -24,12 +24,13 @@ stderr 每一行都是一處沒能轉換的內容，逐項手動補上。
 |---|---|
 | `#trust` 的 `<dl>` | 檔首 YAML frontmatter，格式見 [blocks.md](blocks.md) 的組裝順序模板 |
 | `.thesis` | blockquote |
+| 記憶點清單 | 清單，關鍵字維持粗體 |
 | 附 Mermaid 的 `<figure>` | 留 Mermaid，移除 SVG，圖說接在後面用斜體 |
 | 其他 `<figure>` | SVG 存成 `<doc>.assets/figure-<n>.svg` 並引用，`var(--…)` 換成實際色碼，補上 `xmlns` |
 | `.walkthrough` 的 `ol.steps` | 有序清單 |
-| `.explorer` | 留預設參數、預設結果與靜態圖，移除滑桿與 model；過程播放留關鍵時刻的靜態圖與說明 |
+| `.explorer` | 留預設參數、預設結果與靜態圖，移除滑桿與 model；過程播放留轉折那一刻的靜態圖、圖說與關鍵時刻表 |
 | `.tabs` 的每個 `<section>` | 依序展開，保留各自的標題 |
-| `<details>` | 展開，`<summary>` 成為一行引言 |
+| `<details>` | 展開，`<summary>` 成為一行引言；自測題的答案移到附錄末尾 |
 | 表格 cell 內的清單 | 攤平成一行，用「；」分隔 |
 | 合併儲存格 | 拆開，把值填進每一格 |
 | `.adr` 的 `<dl>` | 粗體詞條，下接說明段落 |
